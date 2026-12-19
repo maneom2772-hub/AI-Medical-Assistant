@@ -1,0 +1,768 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Medical Advisor | Your Health Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 10% 10%, #dbeafe, transparent 35%),
+                radial-gradient(circle at 90% 90%, #ede9fe, transparent 35%),
+                linear-gradient(135deg, #f8fbff, #eef2ff);
+            color: #1e293b;
+            padding: 35px 18px;
+        }
+
+        .container {
+            max-width: 1050px;
+            width: 100%;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(37, 59, 110, 0.12);
+            backdrop-filter: blur(15px);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 38px;
+        }
+
+        .medical-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            font-size: 38px;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        header h1 {
+            font-size: clamp(27px, 4vw, 38px);
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 13px;
+        }
+
+        .lead {
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .tagline {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .form-section {
+            margin-top: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 13px;
+            color: #26334d;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 145px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #1e293b;
+            resize: vertical;
+            outline: none;
+            transition: 0.25s ease;
+        }
+
+        textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+        }
+
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .button-area {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        #submitBtn {
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        #submitBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(79, 70, 229, 0.35);
+        }
+
+        #submitBtn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            margin-top: 25px;
+            padding: 15px 18px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            color: #2563eb;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .loading-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 9px;
+            border-radius: 50%;
+            background: #2563eb;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        }
+
+        .response {
+            margin-top: 30px;
+            padding: 30px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #6366f1;
+            border-radius: 17px;
+            box-shadow: 0 10px 30px rgba(30, 41, 59, 0.06);
+            overflow-wrap: anywhere;
+        }
+
+        .response-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .response-icon {
+            width: 45px;
+            height: 45px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eef2ff;
+            color: #4f46e5;
+            border-radius: 13px;
+            font-size: 23px;
+        }
+
+        .response-header h2 {
+            font-size: 22px;
+            color: #1e293b;
+        }
+
+        .response-header p {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        #responseText {
+            color: #334155;
+            font-size: 15px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        #responseText p {
+            margin-bottom: 16px;
+        }
+
+        #responseText h1,
+        #responseText h2,
+        #responseText h3,
+        #responseText h4 {
+            color: #273b70;
+            margin: 23px 0 12px;
+            line-height: 1.4;
+        }
+
+        #responseText h1 {
+            font-size: 23px;
+        }
+
+        #responseText h2 {
+            font-size: 20px;
+        }
+
+        #responseText h3,
+        #responseText h4 {
+            font-size: 17px;
+        }
+
+        #responseText ul,
+        #responseText ol {
+            padding-left: 25px;
+            margin: 12px 0 18px;
+        }
+
+        #responseText li {
+            padding-left: 5px;
+            margin-bottom: 9px;
+        }
+
+        #responseText strong {
+            color: #1e3a8a;
+        }
+
+        #responseText blockquote {
+            border-left: 4px solid #818cf8;
+            background: #f5f7ff;
+            padding: 12px 17px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        #responseText code {
+            background: #f1f5f9;
+            padding: 3px 6px;
+            border-radius: 5px;
+        }
+
+        .error {
+            color: #dc2626 !important;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            padding: 13px;
+            background: #fff7ed;
+            border-radius: 10px;
+            color: #9a3412;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px 10px;
+            }
+
+            .container {
+                padding: 24px 17px;
+                border-radius: 18px;
+            }
+
+            header {
+                margin-bottom: 25px;
+            }
+
+            .medical-icon {
+                width: 62px;
+                height: 62px;
+                font-size: 30px;
+            }
+
+            textarea {
+                min-height: 125px;
+                padding: 15px;
+            }
+
+            #submitBtn {
+                width: 100%;
+            }
+
+            .response {
+                padding: 20px 15px;
+            }
+
+            .response-header h2 {
+                font-size: 19px;
+            }
+
+            #responseText {
+                font-size: 14px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+
+            <div class="medical-icon">✚</div>
+
+            <h1>Your Trusted Medical Advisor</h1>
+
+            <p class="lead">
+                Get simple, clear and helpful medical information
+                for your health concerns.
+            </p>
+
+            <div class="tagline">
+                ✦ YOUR PERSONAL AI HEALTH ASSISTANT
+            </div>
+
+        </header>
+
+
+        <div class="form-section">
+
+            <form id="medicalForm">
+
+                <label for="user_input">
+                    Enter Your Medical Query
+                </label>
+
+                <textarea
+                    id="user_input"
+                    name="user_input"
+                    placeholder="Example: What are the causes, symptoms and prevention of diabetes?"
+                    required
+                ></textarea>
+
+                <div class="button-area">
+
+                    <input
+                        type="submit"
+                        id="submitBtn"
+                        value="✦ Generate Medical Answer"
+                    />
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- Loading Section -->
+
+        <div class="loading" id="loading">
+
+            <span class="loading-dot"></span>
+
+            Your AI medical assistant is preparing your answer...
+
+        </div>
+
+
+        <!-- Medical Response -->
+
+        <section class="response" id="responseBox" hidden>
+
+            <div class="response-header">
+
+                <div class="response-icon">✚</div>
+
+                <div>
+                    <h2>Medical Response</h2>
+                    <p>AI-generated health information</p>
+                </div>
+
+            </div>
+
+            <div id="responseText"></div>
+
+             
+
+        </section>
+
+
+        <footer>
+
+            <p>
+                © 2026 Your Medical Advisor |
+                Powered by AI Technology
+            </p>
+
+        </footer>
+
+    </div>
+
+
+    <script>
+
+        const medicalForm = document.getElementById("medicalForm");
+
+        const submitBtn = document.getElementById("submitBtn");
+
+        const loading = document.getElementById("loading");
+
+        const responseBox = document.getElementById("responseBox");
+
+        const responseText = document.getElementById("responseText");
+
+
+        // Escape HTML to prevent unsafe model output from becoming executable HTML.
+        function escapeHTML(text) {
+
+            return text.replace(/[&<>"']/g, function(char) {
+
+                const entities = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                };
+
+                return entities[char];
+
+            });
+
+        }
+
+
+        // Convert basic Markdown formatting into safe HTML.
+        function formatResponse(text) {
+
+            const lines = text.split("\n");
+
+            let html = "";
+            let inList = false;
+            let listType = "";
+
+            function closeList() {
+
+                if (inList) {
+                    html += listType === "ol" ? "</ol>" : "</ul>";
+                    inList = false;
+                    listType = "";
+                }
+
+            }
+
+            function inlineFormat(value) {
+
+                let safe = escapeHTML(value);
+
+                safe = safe.replace(
+                    /\*\*(.*?)\*\*/g,
+                    "<strong>$1</strong>"
+                );
+
+                safe = safe.replace(
+                    /\*(.*?)\*/g,
+                    "<em>$1</em>"
+                );
+
+                safe = safe.replace(
+                    /`(.*?)`/g,
+                    "<code>$1</code>"
+                );
+
+                return safe;
+
+            }
+
+            for (const originalLine of lines) {
+
+                const line = originalLine.trim();
+
+                if (!line) {
+                    closeList();
+                    continue;
+                }
+
+                // Headings
+                const heading = line.match(/^(#{1,4})\s+(.*)$/);
+
+                if (heading) {
+
+                    closeList();
+
+                    const level = heading[1].length + 1;
+
+                    html += `<h${level}>${inlineFormat(heading[2])}</h${level}>`;
+
+                    continue;
+
+                }
+
+                // Bullet points
+                const bullet = line.match(/^[-*•]\s+(.*)$/);
+
+                if (bullet) {
+
+                    if (!inList || listType !== "ul") {
+                        closeList();
+                        html += "<ul>";
+                        inList = true;
+                        listType = "ul";
+                    }
+
+                    html += `<li>${inlineFormat(bullet[1])}</li>`;
+
+                    continue;
+
+                }
+
+                // Numbered points
+                const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+
+                if (numbered) {
+
+                    if (!inList || listType !== "ol") {
+                        closeList();
+                        html += "<ol>";
+                        inList = true;
+                        listType = "ol";
+                    }
+
+                    html += `<li>${inlineFormat(numbered[1])}</li>`;
+
+                    continue;
+
+                }
+
+                closeList();
+
+                html += `<p>${inlineFormat(line)}</p>`;
+
+            }
+
+            closeList();
+
+            return html;
+
+        }
+
+
+        // Submit query and display streaming answer
+        medicalForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const userInput = document
+                .getElementById("user_input")
+                .value.trim();
+
+            if (!userInput) {
+
+                alert("Please enter your medical query.");
+
+                return;
+
+            }
+
+            submitBtn.disabled = true;
+
+            submitBtn.value = "Generating Answer...";
+
+            loading.style.display = "block";
+
+            responseBox.hidden = false;
+
+            responseText.innerHTML = "";
+
+            responseText.classList.remove("error");
+
+            responseBox.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+
+            try {
+
+                const response = await fetch("/stream", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        user_input: userInput
+                    })
+
+                });
+
+
+                if (!response.ok) {
+
+                    const errorData = await response.json();
+
+                    throw new Error(
+                        errorData.error || "Something went wrong."
+                    );
+
+                }
+
+
+                if (!response.body) {
+
+                    throw new Error(
+                        "Streaming is not supported by your browser."
+                    );
+
+                }
+
+
+                const reader = response.body.getReader();
+
+                const decoder = new TextDecoder();
+
+                let fullResponse = "";
+
+
+                while (true) {
+
+                    const { done, value } = await reader.read();
+
+                    if (done) {
+                        break;
+                    }
+
+                    fullResponse += decoder.decode(value, {
+                        stream: true
+                    });
+
+                    // Display formatted answer as it arrives.
+                    responseText.innerHTML = formatResponse(fullResponse);
+
+                    // Follow the incoming answer while generating.
+                    window.scrollTo({
+                        top: document.documentElement.scrollHeight,
+                        behavior: "auto"
+                    });
+
+                }
+
+
+                fullResponse += decoder.decode();
+
+                responseText.innerHTML = formatResponse(fullResponse);
+
+
+                if (!fullResponse.trim()) {
+
+                    responseText.textContent =
+                        "No response received. Please try again.";
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error("Medical Advisor Error:", error);
+
+                responseText.classList.add("error");
+
+                responseText.textContent =
+                    "Sorry, something went wrong: " + error.message;
+
+            }
+
+            finally {
+
+                loading.style.display = "none";
+
+                submitBtn.disabled = false;
+
+                submitBtn.value = "✦ Generate Medical Answer";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
