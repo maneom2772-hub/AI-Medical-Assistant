@@ -97,3 +97,100 @@ body {
   input[type="submit"]:hover {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   }  
+
+/* Prevent horizontal and vertical layout shifting */
+html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+}
+
+body {
+    overflow-x: hidden;
+    width: 100%;
+    margin: 0;
+}
+
+ 
+
+/* Response text should wrap properly */
+#responseText {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.8;
+}
+
+/* Success notification */
+.toast {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    z-index: 9999;
+    background: #ffffff;
+    color: #198754;
+    padding: 17px 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    border-left: 5px solid #198754;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-15px);
+    transition: all 0.3s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.toast.error {
+    color: #dc3545;
+    border-left-color: #dc3545;
+}
+
+@media (max-width: 600px) {
+    .toast {
+        left: 15px;
+        right: 15px;
+        top: 15px;
+    }
+}
+
+html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+#user_input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#responseText {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+
+#submitBtn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+}
+
+body {
+    overflow-x: hidden;
+}
