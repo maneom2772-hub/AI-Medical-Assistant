@@ -15,131 +15,162 @@ from flask import (
     jsonify
 )
 
-app = Flask(__name__)
 
-# --------------------------------
-# Load environment variables
-# --------------------------------
+# ==========================================
+# FLASK APPLICATION
+# ==========================================
+
+app = Flask(__name__)
 
 load_dotenv()
 
 api_key = os.getenv("GOOGLE_API_KEY")
 
+print("====================================")
+print("AI MEDICAL ASSISTANT")
 print("API KEY LOADED:", bool(api_key))
+print("====================================")
 
 if not api_key:
-    print("WARNING: GOOGLE_API_KEY is missing in .env file.")
+    print("WARNING: GOOGLE_API_KEY missing in .env")
 
 
-# --------------------------------
-# Configure Gemini API
-# --------------------------------
+# ==========================================
+# GEMINI CONFIGURATION
+# ==========================================
 
 client = genai.Client(api_key=api_key) if api_key else None
 
 MODEL_NAME = "gemini-3.8-flash"
 
+MAX_QUERY_LENGTH = 5000
+MAX_OUTPUT_TOKENS = 1400
+MAX_RETRIES = 2
 
-# --------------------------------
-# Create Medical Prompt
-# --------------------------------
 
-
+# ==========================================
+# MEDICAL PROMPT
+# ==========================================
 
 def create_medical_prompt(user_input):
 
     return f"""
-You are an expert medical information assistant.
-Explain health topics in simple, everyday English.
+You are a reliable AI medical information assistant.
+
+Your job is to explain medical information in very simple,
+clear and everyday English.
 
 PATIENT QUERY:
 {user_input}
 
-ANSWER REQUIREMENTS:
+IMPORTANT INSTRUCTIONS:
 
-1. Understand the exact question first. Focus on what the patient
-   has actually asked. Do not give an unrelated general introduction.
+1. Understand the exact question before answering.
 
-2. Give enough important information to properly explain the topic.
-   Avoid very short answers and avoid unnecessary long essays.
+2. Give a direct answer without unnecessary introductions.
 
 3. Use clear headings, numbered points and bullet points.
-   Under each point, write only a short and useful explanation.
-   Keep paragraphs short (2 to 4 sentences).
 
-4. For a disease-related question, include relevant information
-   from these sections when appropriate:
+4. Keep paragraphs short, usually 2 to 4 sentences.
 
-   - What is the disease?
-   - Main causes and risk factors.
-   - Common signs and symptoms.
-   - How it spreads, if it is an infectious disease.
-   - Diagnosis and important medical tests.
-   - Available treatment options.
-   - Prevention and precautions.
-   - When to consult a doctor or seek urgent medical help.
+5. Avoid long essay-style answers.
 
-5. If the user asks only about causes and prevention,
-   explain those topics in detail and briefly cover related
-   essential information. Do not force unrelated sections.
+6. Use simple English that an ordinary person can understand.
 
-6. For HIV-related questions, accurately explain transmission,
-   non-transmission, prevention, testing, PrEP, PEP and treatment
-   when relevant. Mention that PEP should be started as soon as
-   possible and within 72 hours after a possible exposure.
+7. Explain difficult medical terms in simple words.
 
-7. Use very simple English. Explain difficult medical terms
-   immediately in everyday language.
+8. Do not repeat information.
 
-8. Do not prescribe medicines or dosages.
-   Never invent medical history, test results or symptoms.
+DISEASE-RELATED QUESTIONS:
 
-9. Do not repeat the same information.
-   Do not write a long continuous essay.
+When the user asks about a disease, include relevant details:
 
-10. Finish with a short section called "Important Advice"
-    when useful.
+- What is the disease?
+- Main causes and risk factors.
+- Common signs and symptoms.
+- How it spreads, if infectious.
+- Diagnosis and important medical tests.
+- Available treatment options.
+- Prevention and precautions.
+- When to consult a doctor.
 
-11. Give medically responsible and accurate information.
-    Do not claim to replace a qualified doctor.
+QUESTION-SPECIFIC ANSWERS:
 
-ANSWER STYLE:
-- Clear and informative.
-- Proper headings.
-- Short paragraphs.
-- Useful bullet points.
-- Disease-specific essential information.
-- Simple English.
+If the user asks only about symptoms, causes,
+prevention or treatment, focus mainly on that topic.
 
-Give a complete but easy-to-read answer.
+Do not force unrelated sections into the answer.
+
+HIV-RELATED QUESTIONS:
+
+When relevant, accurately explain:
+
+- HIV transmission.
+- Activities that do not spread HIV.
+- HIV testing.
+- Prevention methods.
+- PrEP and PEP.
+- HIV treatment.
+
+Mention that PEP should be started as soon as possible
+and within 72 hours after possible exposure.
+
+MEDICAL SAFETY:
+
+- Never prescribe medicines or dosages.
+- Never invent patient history or test results.
+- Do not provide an uncertain diagnosis as fact.
+- Mention emergency warning signs when relevant.
+- Encourage consultation with a qualified doctor.
+- Never claim to replace a medical professional.
+
+FINAL ANSWER FORMAT:
+
+Use a suitable heading for each important section.
+Use numbered points and bullet points.
+Keep explanations short, useful and informative.
+
+Finish with Important Advice when appropriate.
+
+Provide complete but easy-to-understand information.
 """
 
-# --------------------------------
-# Gemini Streaming Response
-# --------------------------------
 
-def get_gemini_response(question):
+# ==========================================
+# GEMINI STREAMING FUNCTION
+# ==========================================
+
+def get_gemini_response(prompt):
 
     if client is None:
-        raise ValueError("Google API key not found. Check your .env file.")
+        raise ValueError(
+            "Google API key not found. Check your .env file."
+        )
 
-    max_retries = 3
-
-    for attempt in range(max_retries):
+    for attempt in range(MAX_RETRIES):
 
         received_response = False
 
         try:
 
-            print(f"Gemini request attempt: {attempt + 1}")
+            print(
+                f"Gemini request attempt: {attempt + 1}"
+            )
 
             stream = client.models.generate_content_stream(
+
                 model=MODEL_NAME,
-                contents=question,
+
+                contents=prompt,
+
                 config=types.GenerateContentConfig(
-                    max_output_tokens=1600,
-                    temperature=0.4
+
+                    temperature=0.3,
+
+                    max_output_tokens=MAX_OUTPUT_TOKENS
+
                 )
+
             )
 
             for chunk in stream:
@@ -151,32 +182,50 @@ def get_gemini_response(question):
                     yield chunk.text
 
             if not received_response:
-                raise RuntimeError("Gemini returned an empty response.")
+
+                raise RuntimeError(
+                    "Gemini returned an empty response."
+                )
+
+            print("Gemini response completed.")
 
             return
 
-        except Exception as e:
+        except Exception as error:
 
-            error = str(e)
+            error_message = str(error)
 
-            print("Gemini API Error:", error)
-
-            # Retry only if no response has started
-            temporary_error = (
-                "503" in error or
-                "429" in error or
-                "UNAVAILABLE" in error or
-                "RESOURCE_EXHAUSTED" in error
+            print(
+                "Gemini API Error:",
+                error_message
             )
+
+            temporary_error = any(
+
+                code in error_message
+
+                for code in (
+                    "503",
+                    "429",
+                    "500",
+                    "UNAVAILABLE",
+                    "RESOURCE_EXHAUSTED",
+                    "INTERNAL"
+                )
+
+            )
+
+            # Retry only before sending response chunks.
+            # Never restart a partially delivered answer.
 
             if temporary_error and not received_response:
 
-                if attempt < max_retries - 1:
+                if attempt < MAX_RETRIES - 1:
 
-                    wait_time = 2 ** attempt
+                    wait_time = 1
 
                     print(
-                        f"Gemini is busy. Retrying in {wait_time} seconds..."
+                        f"Retrying after {wait_time} second..."
                     )
 
                     time.sleep(wait_time)
@@ -186,9 +235,9 @@ def get_gemini_response(question):
             raise
 
 
-# --------------------------------
-# Home Page
-# --------------------------------
+# ==========================================
+# HOME PAGE
+# ==========================================
 
 @app.route("/", methods=["GET"])
 def index():
@@ -196,37 +245,85 @@ def index():
     return render_template("index.html")
 
 
-# --------------------------------
-# Streaming API Endpoint
-# --------------------------------
+# ==========================================
+# HEALTH CHECK
+# ==========================================
+
+@app.route("/health", methods=["GET"])
+def health():
+
+    return jsonify({
+
+        "status": "running",
+
+        "application": "AI Medical Assistant",
+
+        "gemini_configured": client is not None
+
+    })
+
+
+# ==========================================
+# STREAMING RESPONSE ENDPOINT
+# ==========================================
 
 @app.route("/stream", methods=["POST"])
 def stream_response():
 
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+
+        return jsonify({
+
+            "error": "Invalid request format."
+
+        }), 400
+
 
     user_input = data.get("user_input", "")
 
     if not isinstance(user_input, str):
+
         return jsonify({
+
             "error": "Invalid medical query."
+
         }), 400
 
+
     user_input = user_input.strip()
+
 
     if not user_input:
 
         return jsonify({
+
             "error": "Please enter your medical query."
+
         }), 400
+
+
+    if len(user_input) > MAX_QUERY_LENGTH:
+
+        return jsonify({
+
+            "error": "Medical query is too long. Maximum 5000 characters."
+
+        }), 400
+
 
     if client is None:
 
         return jsonify({
-            "error": "API key not found. Please check your .env file."
+
+            "error": "Google API key not configured. Check your .env file."
+
         }), 500
 
+
     prompt = create_medical_prompt(user_input)
+
 
     @stream_with_context
     def generate():
@@ -237,53 +334,88 @@ def stream_response():
 
                 yield text
 
-        except Exception as e:
+        except Exception as error:
 
-            print("Final Gemini API Error:", str(e))
+            error_message = str(error)
 
-            error = str(e)
+            print(
+                "FINAL GEMINI ERROR:",
+                error_message
+            )
 
-            if "503" in error or "UNAVAILABLE" in error:
+            if (
+                "503" in error_message
+                or "UNAVAILABLE" in error_message
+            ):
 
                 yield (
-                    "\n\nGemini server is currently busy. "
-                    "Please try again after a little while."
+                    "\n\n**Temporary Error:** "
+                    "Gemini server is currently busy. "
+                    "Please try again shortly."
                 )
 
-            elif "429" in error or "RESOURCE_EXHAUSTED" in error:
+            elif (
+                "429" in error_message
+                or "RESOURCE_EXHAUSTED" in error_message
+            ):
 
                 yield (
-                    "\n\nGemini API request limit reached. "
-                    "Please wait and try again."
+                    "\n\n**API Limit Reached:** "
+                    "Please wait before submitting another query."
+                )
+
+            elif "404" in error_message:
+
+                yield (
+                    "\n\n**Model Error:** "
+                    "The configured Gemini model was not found. "
+                    "Check the model name in app.py."
                 )
 
             else:
 
                 yield (
-                    "\n\nSorry, an error occurred while generating "
-                    "your response. Please check the terminal."
+                    "\n\n**Error:** "
+                    "Unable to generate the medical answer. "
+                    "Please check the Flask terminal."
                 )
 
+
     return Response(
+
         generate(),
+
         mimetype="text/plain; charset=utf-8",
+
         headers={
+
             "Cache-Control": "no-cache, no-transform",
-            "X-Accel-Buffering": "no",
-            "Connection": "keep-alive"
+
+            "X-Accel-Buffering": "no"
+
         }
+
     )
 
 
-# --------------------------------
-# Run Flask Application
-# --------------------------------
+# ==========================================
+# RUN APPLICATION
+# ==========================================
 
 if __name__ == "__main__":
 
+    print("\nStarting AI Medical Assistant...")
+
     app.run(
-        debug=True,
-        threaded=True,
+
         host="127.0.0.1",
-        port=5000
+
+        port=5000,
+
+        debug=True,
+
+        threaded=True,
+
+        use_reloader=False
+
     )
