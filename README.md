@@ -150,3 +150,15 @@ This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**
 **Email:** [maneom2772@gmail.com](mailto:maneom2772@gmail.com)
 
 **Project Repository:** [AI-Medical-Assistant](https://github.com/maneom2772-hub/AI-Medical-Assistant)
+---
+
+## Website Screenshots
+
+### 1. Home Page
+![Home Page](screenshots/home-page.png)
+
+### 2. Medical Query
+![Medical Query](screenshots/medical-query.png)
+
+### 3. Medical Response
+![Medical Response](screenshots/medical-response.png)                                                                                                                            
