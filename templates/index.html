@@ -5,892 +5,2951 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>AI Medical Assistant</title>
+    <title>MediSense AI | Intelligent Healthcare Assistant</title>
+    <meta name="description" content="MediSense AI - AI powered medical information, laboratory report analysis and intelligent healthcare platform.">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #5267ed;
+            --secondary: #7866ef;
+            --cyan: #20c9d7;
+            --dark: #17243b;
+            --muted: #77829a;
+            --bg: #f3f6fb;
+            --white: #fff;
+            --border: #e1e7f0;
+            --shadow: 0 15px 45px rgba(40,57,105,.08);
         }
 
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         html {
-            scroll-behavior: auto;
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
         }
 
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: linear-gradient(135deg, #eaf3ff, #f1edff);
-            color: #263247;
+            font-family: 'Manrope', 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
             min-height: 100vh;
-            padding: 35px 20px;
+            overflow-x: hidden;
+        }
+
+        button, input, textarea { font: inherit; }
+        button { cursor: pointer; }
+        a { text-decoration: none; color: inherit; }
+        .app-shell { min-height: 100vh; }
+
+        /* NAVBAR */
+
+        .navbar {
+            min-height: 82px;
+            padding: 10px 3%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0;
+            background: rgba(8,19,35,.97);
+            border-bottom: 1px solid rgba(255,255,255,.09);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 8px 30px rgba(0,0,0,.15);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex-shrink: 0;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 17px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg,#5267ed,#20c9d7);
+            box-shadow: 0 7px 25px rgba(82,103,237,.35);
+        }
+
+        .brand-name {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            color: white;
+        }
+
+        .brand-name span { color: #6d8aff; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 19px;
+            margin-left: 32px;
+            margin-right: 0;
+            flex: 0 1 auto;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #d5deeb;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
+            white-space: nowrap;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 3px;
+            width: 0;
+            height: 2px;
+            background: #39d8cb;
+            transition: width .25s;
+        }
+
+        .nav-links a:hover { color: #39d8cb; }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-links .new-nav-link { color: #42dfd0; }
+
+        .account-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        .account-actions a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 15px;
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 800;
+            color: white;
+            border: 1px solid rgba(255,255,255,.22);
+            transition: .2s;
+        }
+
+        .account-actions a:hover {
+            border-color: #35d9ce;
+            transform: translateY(-2px);
+        }
+
+        .account-actions a.register-link {
+            background: linear-gradient(110deg,#5267ed,#7866ef);
+            border-color: transparent;
+        }
+
+        .account-actions .account-name {
+            color: #d5deeb;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .account-actions form { margin: 0; }
+
+        .account-actions button {
+            padding: 11px 15px;
+            border-radius: 11px;
+            border: 1px solid rgba(255,255,255,.22);
+            color: white;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border: 1px solid #d7f2e7;
+            background: #effbf6;
+            color: #16865f;
+            padding: 10px 13px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-left: 18px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background: #20b982;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(32,185,130,.7);
+            animation: pulseDot 1.8s infinite;
+        }
+
+        @keyframes pulseDot {
+            50% { box-shadow: 0 0 0 7px rgba(32,185,130,.12); }
+        }
+
+        .back-home { display: none; }
+
+        body.tool-page .back-home {
+            display: inline-flex;
+            color: white;
+            font-weight: 800;
         }
 
         .container {
-            width: 100%;
-            max-width: 1350px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.97);
-            padding: 45px 55px;
-            border-radius: 25px;
-            box-shadow: 0 15px 55px rgba(50, 65, 150, 0.10);
-            min-height: 600px;
+            width: min(1400px,90%);
+            margin: auto;
         }
 
-        /* Header */
+        /* HERO */
 
-        header {
-            text-align: center;
-            margin-bottom: 65px;
+        .hero {
+            position: relative;
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            padding: 115px max(5vw,calc((100vw - 1400px)/2)) 125px;
+            min-height: 735px;
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            align-items: center;
+            gap: 75px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 80% 35%,rgba(20,185,174,.24),transparent 34%),
+                radial-gradient(circle at 12% 85%,rgba(82,103,237,.24),transparent 35%),
+                linear-gradient(120deg,#071426 0%,#10243c 55%,#07505a 100%);
+            color: white;
         }
 
-        .logo {
-            width: 90px;
-            height: 90px;
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border: 1px solid rgba(67,220,215,.09);
+            border-radius: 50%;
+            right: -130px;
+            top: -160px;
+            box-shadow: 0 0 0 55px rgba(67,220,215,.025),0 0 0 110px rgba(67,220,215,.018);
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border: 1px solid rgba(255,255,255,.06);
+            border-radius: 50%;
+            left: -190px;
+            bottom: -180px;
+            pointer-events: none;
+        }
+
+        .hero-content { position: relative; z-index: 2; }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 19px;
+            border-radius: 30px;
+            background: rgba(30,211,195,.10);
+            border: 1px solid rgba(50,220,200,.28);
+            color: #48e0ce;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 29px;
+            box-shadow: 0 0 28px rgba(32,201,215,.10);
+        }
+
+        .hero h1 {
+            color: white;
+            font-size: clamp(48px,5.5vw,78px);
+            font-weight: 800;
+            line-height: 1.14;
+            letter-spacing: -3px;
+            max-width: 780px;
+            text-shadow: 0 8px 35px rgba(0,0,0,.15);
+        }
+
+        .gradient-text {
+            display: inline-block;
+            background: linear-gradient(100deg,#38dfc5,#54aaff,#a58aff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-description {
+            color: #c4d1e2;
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1.95;
+            max-width: 650px;
+            margin-top: 26px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 36px;
+        }
+
+        .primary-btn,.secondary-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 19px 29px;
+            font-weight: 800;
+            font-size: 15px;
+            transition: .25s;
+        }
+
+        .primary-btn {
+            color: white;
+            background: linear-gradient(110deg,#5267ed,#7866ef,#20c9d7);
+            box-shadow: 0 9px 28px rgba(82,103,237,.28);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(82,103,237,.38);
+        }
+
+        .secondary-btn {
+            color: #17243b;
+            background: white;
+            border: 1px solid rgba(255,255,255,.4);
+        }
+
+        .secondary-btn:hover {
+            transform: translateY(-4px);
+            border-color: #39d8cb;
+            color: #5267ed;
+        }
+
+        .hero-trust {
             display: flex;
             align-items: center;
-            justify-content: center;
-            margin: 0 auto 25px;
-            background: linear-gradient(135deg, #2563eb, #7839ed);
-            color: white;
-            font-size: 55px;
-            font-weight: bold;
-            border-radius: 25px;
-            box-shadow: 0 12px 25px rgba(91, 70, 230, 0.25);
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 35px;
+            color: #c8d7e8;
+            font-size: 12px;
+            font-weight: 700;
         }
 
-        header h1 {
-            font-size: 43px;
+        .hero-trust span { display: inline-flex; align-items: center; gap: 7px; }
+        .hero-trust strong { color: #45e1cf; font-size: 16px; }
+
+        /* HERO VISUAL */
+
+        .health-card {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+            border: 1px solid rgba(75,224,220,.25);
+            backdrop-filter: blur(18px);
+            color: white;
+            box-shadow: 0 25px 80px rgba(0,0,0,.28),0 0 45px rgba(32,201,215,.08);
+            padding: 35px;
+            border-radius: 30px;
+            min-height: 465px;
+            animation: healthcareFloat 5s ease-in-out infinite;
+        }
+
+        @keyframes healthcareFloat {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .health-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .health-card-header h3 { color: white; font-size: 21px; font-weight: 800; }
+
+        .live-badge {
+            background: #eafaf5;
+            color: #159c75;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            letter-spacing: .6px;
             font-weight: 800;
-            background: linear-gradient(90deg, #2563eb, #7839ed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+        }
+
+        .health-illustration {
+            min-height: 265px;
+            display: grid;
+            place-items: center;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .health-circle {
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 112px;
+            color: white;
+            background: linear-gradient(140deg,#5267ed,#20c9d7);
+            box-shadow: 0 15px 38px rgba(70,116,220,.25),0 0 55px rgba(32,201,215,.28);
+            border: 11px solid #e8efff;
+        }
+
+        .health-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .health-stat {
+            background: rgba(255,255,255,.10);
+            border: 1px solid rgba(255,255,255,.10);
+            border-radius: 16px;
+            padding: 19px;
+        }
+
+        .health-stat strong {
+            display: block;
+            font-size: 29px;
+            color: #42dfd0;
+            font-weight: 800;
+        }
+
+        .health-stat span { font-size: 12px; color: #d0dbe8; font-weight: 700; }
+
+        /* FEATURES */
+
+        #features {
+            position: relative;
+            margin-top: 0;
+            padding-top: 70px;
+            padding-bottom: 60px;
+            z-index: 2;
+            scroll-margin-top: 100px;
+        }
+
+        .section-heading { margin: 0 0 38px; }
+        #features .section-heading { text-align: center; }
+
+        #features .section-heading .eyebrow {
+            color: #5267ed;
+            background: #edf0ff;
+            border-color: #dce2ff;
             margin-bottom: 18px;
         }
 
-        header p {
-            color: #758093;
+        .section-heading h2 {
+            color: #14223a;
+            font-size: clamp(30px,4vw,43px);
+            font-weight: 800;
+            letter-spacing: -1.3px;
+        }
+
+        .section-heading p {
+            color: #526078;
+            font-size: 16px;
+            margin-top: 12px;
+            line-height: 1.9;
+        }
+
+        #features .section-heading p {
+            max-width: 750px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            align-items: stretch;
+            gap: 25px;
+            margin-bottom: 55px;
+        }
+
+        .feature-card {
+            min-height: 285px;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: white;
+            border: 1px solid #e1e7f0;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 12px 35px rgba(20,38,70,.065);
+            transition: transform .3s ease,box-shadow .3s ease,border-color .3s ease;
+        }
+
+        .feature-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg,#5267ed,#20c9d7);
+            opacity: 0;
+            transition: opacity .25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-9px);
+            border-color: #75dcd7;
+            box-shadow: 0 22px 48px rgba(30,75,125,.13);
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+
+        .feature-icon {
+            width: 76px;
+            height: 76px;
+            display: grid;
+            place-items: center;
+            font-size: 40px;
+            border-radius: 21px;
+            background: linear-gradient(135deg,#edf0ff,#e3fbfa);
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(82,103,237,.08);
+        }
+
+        .feature-card h5 {
             font-size: 20px;
+            line-height: 1.4;
+            font-weight: 800;
+            color: #17243b;
+            margin-bottom: 13px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: #4d5b73;
+            font-weight: 500;
+        }
+
+        .feature-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 19px;
+            color: #5267ed;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .feature-link:hover { color: #13a99f; gap: 12px; }
+
+        /* WORKSPACE */
+
+        .workspace {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            align-items: stretch;
+            gap: 22px;
+            padding-bottom: 65px;
+        }
+
+        .panel {
+            height: 100%;
+            min-height: 720px;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 23px 24px;
+            min-height: 105px;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title { display: flex; align-items: center; gap: 11px; }
+
+        .panel-title-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            background: #eff0ff;
+            font-size: 29px;
+        }
+
+        .panel-title h1 { color: #17243b; font-size: 19px; font-weight: 800; }
+        .panel-title p { color: #64718a; font-size: 12px; margin-top: 4px; }
+
+        .panel-body {
+            padding: 22px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* CHAT */
+
+        .chat-messages {
+            height: 360px;
+            flex: 1;
+            min-height: 360px;
+            overflow-y: auto;
+            padding: 10px 8px 15px 3px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 94%;
+            padding: 14px 16px;
+            border-radius: 15px;
+            font-size: 13px;
+            line-height: 1.85;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            animation: messageEnter .35s ease both;
+        }
+
+        @keyframes messageEnter {
+            from { opacity: 0; transform: translateY(12px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .message.bot {
+            background: #f2f4fc;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            background: linear-gradient(120deg,#5267ed,#7165e9);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 7px 17px rgba(82,103,237,.17);
+        }
+
+        .message h1,.message h2,.message h3 { font-size: 15px; margin: 10px 0 5px; }
+        .message ul,.message ol { padding-left: 20px; margin: 7px 0; }
+        .message p { margin: 5px 0; }
+        .message table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11px; }
+        .message td,.message th { border: 1px solid #dfe4f0; padding: 7px; text-align: left; }
+        .message th { background: #e9edfc; }
+
+        .chat-input-area { display: flex; gap: 13px; margin-top: 15px; }
+
+        .chat-input {
+            flex: 1;
+            min-width: 0;
+            min-height: 60px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            outline: none;
+            font-size: 16px;
+            font-weight: 600;
+            background: #fafbfe;
+            color: #17243b;
+            transition: .25s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(82,103,237,.10);
+        }
+
+        .chat-input::placeholder { font-size: 15px; color: #7b879b; }
+
+        .send-btn {
+            width: 60px;
+            min-width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 14px;
+            color: white;
+            background: linear-gradient(135deg,#5267ed,#20c9d7);
+            font-size: 27px;
+            box-shadow: 0 5px 16px rgba(82,103,237,.25);
+            transition: .25s;
+        }
+
+        .send-btn:hover { transform: translateY(-3px) rotate(-5deg); box-shadow: 0 9px 24px rgba(82,103,237,.35); }
+        .send-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+        .chat-note {
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.8;
+            color: #64718a;
+            margin-top: 15px;
+        }
+
+        /* CHAT INTERACTION */
+
+        .chat-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .chat-toolbar-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #8995a9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chat-tool-btn {
+            border: 1px solid #e1e7f0;
+            background: #fff;
+            color: #64718a;
+            padding: 8px 11px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .chat-tool-btn:hover {
+            color: #5267ed;
+            border-color: #aebaff;
+            background: #f5f6ff;
+        }
+
+        .quick-prompts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0 3px;
+        }
+
+        .quick-prompt {
+            border: 1px solid #dfe5f5;
+            background: linear-gradient(135deg,#f7f8ff,#f0fbfc);
+            color: #5267a5;
+            padding: 9px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            transition: .22s;
+        }
+
+        .quick-prompt:hover {
+            background: #e9edff;
+            border-color: #899bff;
+            transform: translateY(-2px);
+            color: #4055d5;
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 0;
+        }
+
+        .typing-indicator span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #6678e9;
+            animation: typingBounce .8s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: .15s; }
+        .typing-indicator span:nth-child(3) { animation-delay: .3s; }
+
+        @keyframes typingBounce {
+            0%,60%,100% { transform: translateY(0); opacity: .5; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        .assistant-intro {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px;
+            margin-bottom: 12px;
+            background: linear-gradient(120deg,#f0f3ff,#e9fbfa);
+            border: 1px solid #e0e7ff;
+            border-radius: 15px;
+        }
+
+        .assistant-avatar {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 22px;
+            background: linear-gradient(135deg,#5267ed,#20c9d7);
+            box-shadow: 0 5px 14px rgba(82,103,237,.22);
+            animation: avatarGlow 2.5s infinite;
+        }
+
+        @keyframes avatarGlow {
+            50% { box-shadow: 0 0 0 6px rgba(32,201,215,.10),0 5px 18px rgba(82,103,237,.25); }
+        }
+
+        .assistant-intro strong { display: block; font-size: 12px; color: #263b69; }
+        .assistant-intro small { display: block; color: #78859d; font-size: 10px; margin-top: 3px; }
+
+        /* REPORT UPLOADER */
+
+        .upload-zone {
+            border: 2px dashed #cbd3f5;
+            border-radius: 20px;
+            background: #f9faff;
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            gap: 10px;
+            cursor: pointer;
+            transition: .3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center,rgba(82,103,237,.08),transparent 65%);
+            opacity: 0;
+            transition: .3s;
+        }
+
+        .upload-zone:hover::before,.upload-zone.dragover::before { opacity: 1; }
+
+        .upload-zone:hover,.upload-zone.dragover {
+            border-color: var(--primary);
+            background: #f1f3ff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(82,103,237,.10);
+        }
+
+        .upload-zone.dragover {
+            border-style: solid;
+            background: #eafafa;
+        }
+
+        .upload-icon {
+            width: 85px;
+            height: 85px;
+            display: grid;
+            place-items: center;
+            border-radius: 21px;
+            background: linear-gradient(135deg,#eceeff,#e1fbfa);
+            font-size: 46px;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 22px rgba(82,103,237,.12);
+            transition: .3s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-zone:hover .upload-icon { transform: translateY(-5px) scale(1.05); }
+
+        .upload-zone h1 {
+            font-size: 23px;
+            font-weight: 800;
+            color: #17243b;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-zone p {
+            font-size: 13px;
+            color: #526078;
+            line-height: 1.9;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .browse-text { color: #5267ed; font-size: 14px; font-weight: 800; }
+        #reportInput { display: none; }
+
+        .file-info {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 14px;
+            border: 1px solid #dce5f4;
+            background: linear-gradient(120deg,#f6f8ff,#effbfa);
+            border-radius: 14px;
+            animation: messageEnter .3s ease both;
+        }
+
+        .file-info.visible { display: flex; }
+        .file-details { min-width: 0; display: flex; align-items: center; gap: 10px; }
+        .file-symbol { font-size: 30px; }
+
+        .file-name {
+            font-size: 13px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+            color: #26364e;
+        }
+
+        .file-size { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+        .remove-file {
+            border: none;
+            background: #fff0f1;
+            color: #d84f5b;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 11px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .remove-file:hover { background: #ffe0e3; transform: scale(1.04); }
+
+        .file-preview {
+            display: none;
+            margin-top: 12px;
+            padding: 10px;
+            border: 1px solid #e1e7f0;
+            border-radius: 14px;
+            background: #fafbff;
+            text-align: center;
+        }
+
+        .file-preview.visible { display: block; }
+        .file-preview img { max-width: 100%; max-height: 180px; border-radius: 9px; object-fit: contain; }
+        .file-preview p { font-size: 11px; color: #7a879c; margin-top: 6px; }
+
+        .question-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 800;
+            color: #17243b;
+            margin: 22px 0 10px;
+        }
+
+        .report-question {
+            width: 100%;
+            min-height: 105px;
+            border: 1px solid #dce3ef;
+            border-radius: 15px;
+            padding: 16px 17px;
+            outline: none;
+            resize: vertical;
+            font-size: 14px;
+            line-height: 1.7;
+            font-weight: 500;
+            color: #17243b;
+            background: #fafbfe;
+            transition: .25s;
+        }
+
+        .report-question:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(82,103,237,.09);
+        }
+
+        .report-question::placeholder { font-size: 13px; color: #8290a4; }
+
+        .report-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 11px;
+        }
+
+        .report-suggestion {
+            border: 1px solid #dfe5f5;
+            background: #f7f8ff;
+            color: #5869b3;
+            padding: 8px 10px;
+            border-radius: 9px;
+            font-size: 10px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .report-suggestion:hover {
+            background: #e9edff;
+            border-color: #a9b6ff;
+            transform: translateY(-2px);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            min-height: 62px;
+            margin-top: 20px;
+            padding: 17px 25px;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            background: linear-gradient(110deg,#5267ed,#7866ef,#20c9d7);
+            background-size: 200% 200%;
+            font-size: 15px;
+            font-weight: 800;
+            box-shadow: 0 8px 23px rgba(82,103,237,.25);
+            transition: .25s;
+            animation: gradientShift 5s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%,100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(82,103,237,.34);
+        }
+
+        .analyze-btn:disabled { opacity: .6; cursor: wait; transform: none; }
+
+        .upload-security {
+            text-align: center;
+            color: #8a96a9;
+            font-size: 10px;
+            margin-top: 12px;
             line-height: 1.6;
         }
 
-        .tagline {
-            display: inline-block;
-            margin-top: 35px;
-            padding: 12px 25px;
-            border-radius: 30px;
-            background: #edf4ff;
-            color: #2563eb;
-            font-size: 14px;
-            font-weight: bold;
-            letter-spacing: 0.5px;
+        /* PROGRESS */
+
+        .analysis-progress {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 13px;
+            background: #f1f5ff;
+            border: 1px solid #dfe6ff;
         }
 
-        /* Form */
+        .analysis-progress.visible { display: block; animation: messageEnter .25s ease both; }
 
-        .form-section {
-            margin-bottom: 30px;
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            color: #5267a5;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 10px;
         }
 
-        label {
-            display: block;
-            font-size: 19px;
-            font-weight: bold;
-            margin-bottom: 18px;
-        }
-
-        textarea {
-            display: block;
+        .progress-track {
             width: 100%;
-            min-height: 180px;
-            resize: vertical;
-            padding: 22px;
-            border: 2px solid #e2e5eb;
-            border-radius: 18px;
-            outline: none;
-            font-size: 17px;
-            line-height: 1.7;
-            font-family: inherit;
-            color: #303b4d;
-            background: #fff;
-            transition: 0.25s;
+            height: 7px;
+            border-radius: 20px;
+            background: #dce4fb;
+            overflow: hidden;
         }
 
-        textarea:focus {
-            border-color: #6254eb;
-            box-shadow: 0 0 0 4px rgba(98, 84, 235, 0.10);
+        .progress-bar {
+            width: 35%;
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg,#5267ed,#20c9d7);
+            animation: progressMove 1.4s ease-in-out infinite;
         }
 
-        textarea::placeholder {
-            color: #a0a9b8;
+        @keyframes progressMove {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(300%); }
         }
 
-        /* Submit button */
+        /* RESULTS */
 
-        .submit-btn {
-            display: inline-block;
-            margin-top: 25px;
-            padding: 19px 35px;
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(100deg, #2563eb, #7839ed);
-            color: white;
-            font-size: 17px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 10px 22px rgba(89, 70, 230, 0.22);
-            transition: 0.25s;
+        .result-section {
+            display: none;
+            margin-top: 18px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+            animation: messageEnter .35s ease both;
         }
 
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 28px rgba(89, 70, 230, 0.30);
+        .result-section.visible { display: block; }
+
+        .result-heading {
+            padding: 15px;
+            background: linear-gradient(110deg,#edf0ff,#e8fbfa);
+            color: #344a94;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
-        .submit-btn:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-            transform: none;
+        .result-content {
+            padding: 17px;
+            font-size: 13px;
+            line-height: 1.9;
+            color: #26364e;
+            overflow-wrap: anywhere;
         }
 
-        /* Loading */
+        .result-content h1,.result-content h2,.result-content h3 {
+            font-size: 15px;
+            margin: 13px 0 6px;
+            color: #293e7c;
+        }
+
+        .result-content ul,.result-content ol { padding-left: 20px; margin: 8px 0; }
+        .result-content table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        .result-content td,.result-content th { border: 1px solid var(--border); padding: 8px; text-align: left; }
+        .result-content th { background: #f0f2ff; }
+        .result-content p { margin: 7px 0; }
+        .result-content strong { color: var(--dark); }
+
+        .result-actions {
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 15px 14px;
+        }
+
+        .copy-result-btn {
+            border: 1px solid #dfe5f5;
+            background: #f7f8ff;
+            color: #5267ed;
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .copy-result-btn:hover { background: #e9edff; }
 
         .loading {
-            display: none;
-            margin-top: 30px;
-            padding: 20px;
-            background: #edf6ff;
-            color: #2563eb;
-            border: 1px solid #dceaff;
-            border-radius: 14px;
-            font-weight: bold;
-            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px 0;
         }
 
-        .loading-dot {
-            display: inline-block;
-            width: 9px;
-            height: 9px;
-            background: #2563eb;
+        .spinner {
+            width: 17px;
+            height: 17px;
+            border: 2px solid #dce2ff;
+            border-top-color: var(--primary);
             border-radius: 50%;
-            margin-right: 12px;
-            animation: pulse 1s infinite;
+            animation: spin .8s linear infinite;
         }
 
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 1;
-            }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-            50% {
-                opacity: 0.25;
-            }
-        }
+        /* DISCLAIMER */
 
-        /* Response Card */
-
-        .response {
-            margin-top: 30px;
-            padding: 35px;
-            background: #ffffff;
-            border: 1px solid #e3e7ef;
-            border-left: 6px solid #6653ed;
-            border-radius: 18px;
-            box-shadow: 0 8px 30px rgba(40, 50, 100, 0.06);
-            width: 100%;
-            overflow-wrap: anywhere;
-        }
-
-        .response[hidden] {
-            display: none;
-        }
-
-        .response-header {
+        .disclaimer {
             display: flex;
-            align-items: center;
-            gap: 18px;
-            padding-bottom: 25px;
-            margin-bottom: 25px;
-            border-bottom: 1px solid #e5e7eb;
+            gap: 17px;
+            background: #fffaf0;
+            border: 1px solid #f5e8c9;
+            border-radius: 17px;
+            padding: 23px;
+            margin-bottom: 45px;
         }
 
-        .response-icon {
-            width: 55px;
-            height: 55px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #eef1ff;
-            color: #5948e9;
-            border-radius: 15px;
-            font-size: 30px;
-            font-weight: bold;
-        }
+        .disclaimer-icon { font-size: 34px; }
+        .disclaimer h3 { font-size: 15px; color: #9b6c20; margin-bottom: 7px; }
 
-        .response-header h2 {
-            font-size: 27px;
-            margin-bottom: 7px;
-            color: #202b3d;
-        }
-
-        .response-header p {
-            color: #8891a0;
-            font-size: 14px;
-        }
-
-        /* Formatted answer */
-
-        #responseText {
-            font-size: 17px;
+        .disclaimer p {
+            color: #65563d;
+            font-size: 13px;
             line-height: 1.9;
-            color: #485363;
-            overflow-wrap: anywhere;
         }
 
-        #responseText h3 {
-            color: #304b7e;
-            font-size: 21px;
-            margin: 25px 0 12px;
+        /* FOOTER */
+
+        footer {
+            border-top: 1px solid var(--border);
+            background: #0b1423;
+            padding: 35px 5%;
+            text-align: center;
+            color: #b5c1d3;
+            font-size: 13px;
+            line-height: 2;
         }
 
-        #responseText p {
-            margin-bottom: 16px;
-        }
+        footer strong { color: #54dacc; font-size: 19px; }
 
-        #responseText ul,
-        #responseText ol {
-            padding-left: 28px;
-            margin: 12px 0 20px;
-        }
-
-        #responseText li {
-            margin-bottom: 12px;
-            padding-left: 5px;
-        }
-
-        #responseText strong {
-            color: #304b7e;
-        }
-
-        .error {
-            color: #c62828 !important;
-        }
-
-        /* Success Toast */
+        /* TOAST */
 
         .toast {
             position: fixed;
-            top: 25px;
-            right: 25px;
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 17px 25px;
+            right: 22px;
+            bottom: 22px;
+            max-width: 340px;
+            padding: 14px 18px;
             border-radius: 12px;
-            background: #15803d;
+            background: #202c48;
             color: white;
-            font-size: 15px;
-            font-weight: bold;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            font-size: 13px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.2);
+            z-index: 300;
             opacity: 0;
-            visibility: hidden;
-            transform: translateX(25px);
-            transition: 0.3s;
+            pointer-events: none;
+            transform: translateY(15px);
+            transition: .25s;
         }
 
-        .toast.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(0);
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        /* TOOL PAGES */
+
+        body.home-page #workspace { display: none; }
+        body.tool-page { background: #f3f6fb; }
+
+        body.tool-page .hero,
+        body.tool-page #features,
+        body.tool-page .disclaimer,
+        body.tool-page footer { display: none !important; }
+
+        body.tool-page #workspace {
+            display: block !important;
+            width: min(1100px,92%);
+            margin: 0 auto;
+            padding-top: 38px;
+            min-height: calc(100vh - 76px);
         }
 
-        .toast span:first-child {
-            font-size: 22px;
+        body.tool-page #workspace > .section-heading {
+            margin: 10px 0 25px;
+            padding: 30px 32px;
+            border-radius: 22px;
+            color: white;
+            background: linear-gradient(115deg,#0d1b31,#173c59);
+            box-shadow: 0 14px 35px rgba(20,38,70,.12);
         }
 
-        /* Footer */
+        body.tool-page #workspace > .section-heading h2 { color: white; font-size: 30px; }
+        body.tool-page #workspace > .section-heading p { color: #c4d1e2; font-size: 15px; }
 
-        footer {
-            text-align: center;
-            margin-top: 45px;
-            padding-top: 20px;
-            color: #929baa;
-            font-size: 14px;
+        body.tool-page .workspace {
+            display: grid;
+            grid-template-columns: 1fr;
+            padding-bottom: 40px;
         }
 
-        /* Responsive */
+        body.tool-page .panel { min-height: 650px; height: auto; }
+        body.tool-page .panel[hidden] { display: none !important; }
+        body.tool-page .panel-header { min-height: 120px; padding: 25px 30px; }
+        body.tool-page .panel-title h1 { font-size: 25px; }
+        body.tool-page .panel-title p { font-size: 13px; }
+        body.tool-page .panel-body { padding: 30px; }
+        body.tool-page .chat-messages { min-height: 430px; }
 
-        @media (max-width: 768px) {
+        .floating-ai { display: none; }
+        body.home-page .floating-ai { display: flex; }
 
-            body {
-                padding: 15px 10px;
-            }
+        .floating-ai {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            z-index: 200;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 20px 13px 13px;
+            border: 0;
+            border-radius: 50px;
+            color: white;
+            background: linear-gradient(120deg,#5267ed,#20c9d7);
+            box-shadow: 0 9px 30px rgba(50,85,190,.35);
+            font-size: 13px;
+            font-weight: 800;
+            transition: .25s;
+        }
 
-            .container {
-                padding: 30px 20px;
-                border-radius: 18px;
-            }
+        .floating-ai:hover { transform: translateY(-5px); }
 
-            header {
-                margin-bottom: 45px;
-            }
+        .floating-ai-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.2);
+            border-radius: 50%;
+            font-size: 29px;
+        }
 
-            header h1 {
-                font-size: 29px;
-            }
+        /* PREMIUM INTERFACE OVERRIDES */
 
-            header p {
-                font-size: 16px;
-            }
+        .panel {
+            border: 1px solid rgba(90,111,170,.17);
+            box-shadow: 0 18px 55px rgba(18,35,72,.10);
+            transition: box-shadow .3s,transform .3s;
+        }
 
-            .logo {
-                width: 70px;
-                height: 70px;
-                font-size: 42px;
-            }
+        .panel:hover {
+            box-shadow: 0 24px 65px rgba(18,35,72,.15);
+        }
 
-            textarea {
-                min-height: 160px;
-                font-size: 15px;
-            }
+        .panel-header {
+            background: linear-gradient(115deg,#0c1a30,#142d49 65%,#07505a);
+            border-bottom: 1px solid rgba(255,255,255,.10);
+        }
 
-            .submit-btn {
+        .panel-title-icon {
+            background: linear-gradient(135deg,rgba(82,103,237,.30),rgba(32,201,215,.25));
+            border: 1px solid rgba(87,218,221,.25);
+            color: white;
+            box-shadow: 0 0 25px rgba(32,201,215,.13);
+        }
+
+        .panel-title h1 { color: white; }
+        .panel-title p { color: #b7c9df; }
+
+        .panel-header .live-badge {
+            background: rgba(36,210,172,.13);
+            color: #55e6ca;
+            border: 1px solid rgba(67,225,197,.24);
+        }
+
+        .panel-body { background: linear-gradient(160deg,#ffffff,#f9fbff); }
+
+        body.tool-page #workspace > .section-heading {
+            background:
+                radial-gradient(circle at 90% 10%,rgba(32,201,215,.22),transparent 35%),
+                linear-gradient(115deg,#09182c,#173c59);
+            border: 1px solid rgba(73,214,216,.18);
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:1100px) {
+            .navbar { flex-wrap: wrap; justify-content: space-between; }
+            .nav-links {
+                order: 3;
                 width: 100%;
-                font-size: 15px;
-            }
-
-            .response {
-                padding: 22px 17px;
-            }
-
-            .response-header h2 {
-                font-size: 22px;
-            }
-
-            #responseText {
-                font-size: 15px;
-            }
-
-            #responseText h3 {
-                font-size: 19px;
-            }
-
-            .toast {
-                left: 15px;
-                right: 15px;
-                top: 15px;
                 justify-content: center;
-                font-size: 13px;
+                margin: 5px 0;
+                gap: 18px;
             }
+            .status-pill { display: none; }
+            .account-actions { margin-left: auto; }
         }
 
-    </style>
+        @media(max-width:1000px) {
+            .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        }
 
+        @media(max-width:850px) {
+            .hero {
+                min-height: auto;
+                padding: 75px 5vw 90px;
+                gap: 45px;
+                grid-template-columns: 1fr;
+            }
+            .hero h1 { font-size: clamp(42px,7vw,62px); }
+            .hero-description { font-size: 16px; }
+            .health-card { max-width: 550px; width: 100%; margin: auto; min-height: auto; }
+            .workspace { grid-template-columns: 1fr; }
+            .workspace .panel { min-height: 620px; }
+            .account-actions { gap: 6px; }
+            .account-actions a,.account-actions button { padding: 8px 10px; font-size: 11px; }
+            body.tool-page #workspace { padding-top: 25px; }
+        }
+
+        @media(max-width:520px) {
+            .navbar { padding: 10px 5%; height: auto; }
+            .brand-name { font-size: 19px; }
+            .brand-icon { width: 43px; height: 43px; font-size: 27px; }
+            .nav-links { gap: 14px; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding: 8px 0; }
+            .nav-links a { font-size: 11px; }
+            .account-actions .account-name { display: none; }
+            .container { width: 92%; }
+            .hero { padding: 55px 5vw 70px; }
+            .hero h1 { font-size: 40px; letter-spacing: -1.5px; }
+            .hero-description { font-size: 14px; }
+            .eyebrow { font-size: 10px; padding: 9px 12px; }
+            .primary-btn,.secondary-btn { padding: 14px 17px; font-size: 12px; }
+            .hero-trust { gap: 12px; font-size: 10px; }
+            .health-card { padding: 22px; }
+            .health-card-header h3 { font-size: 16px; }
+            .health-circle { width: 165px; height: 165px; font-size: 88px; }
+            .health-stat { padding: 13px; }
+            .health-stat strong { font-size: 22px; }
+            .health-stat span { font-size: 10px; }
+            #features { padding-top: 40px; }
+            #features .section-heading h2 { font-size: 27px; }
+            .feature-grid { grid-template-columns: 1fr; gap: 17px; }
+            .feature-card { min-height: 235px; padding: 25px; }
+            .feature-card h5 { font-size: 19px; }
+            .feature-card p { font-size: 13px; }
+            .section-heading h2 { font-size: 23px; }
+            .panel-header { padding: 17px; }
+            .panel-title h1 { font-size: 15px; }
+            .panel-body { padding: 15px; }
+            .chat-messages { min-height: 320px; }
+            .chat-input { min-height: 50px; padding: 13px; font-size: 13px; }
+            .send-btn { width: 50px; min-width: 50px; height: 50px; font-size: 24px; }
+            .chat-note { font-size: 11px; }
+            .upload-zone { min-height: 215px; padding: 20px; }
+            .upload-zone h1 { font-size: 19px; }
+            .upload-zone p { font-size: 12px; }
+            .report-question { font-size: 14px; }
+            .analyze-btn { font-size: 14px; }
+            .disclaimer p { font-size: 11px; }
+            body.tool-page #workspace { width: 94%; padding-top: 18px; }
+            body.tool-page #workspace > .section-heading { padding: 22px 19px; margin-bottom: 17px; }
+            body.tool-page #workspace > .section-heading h2 { font-size: 22px; }
+            body.tool-page #workspace > .section-heading p { font-size: 12px; }
+            body.tool-page .panel { min-height: 570px; }
+            body.tool-page .panel-header { padding: 17px; min-height: 95px; }
+            body.tool-page .panel-title h1 { font-size: 17px; }
+            body.tool-page .panel-body { padding: 16px; }
+            body.tool-page .chat-messages { min-height: 340px; }
+            .floating-ai { right: 13px; bottom: 13px; font-size: 11px; padding: 9px 14px 9px 9px; }
+            .floating-ai-icon { width: 40px; height: 40px; font-size: 24px; }
+            .quick-prompt { font-size: 10px; padding: 8px 10px; }
+            .assistant-intro { padding: 10px; }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .health-card,.assistant-avatar,.status-dot,.analyze-btn { animation: none !important; }
+            html { scroll-behavior: auto; }
+            *,*::before,*::after { transition-duration: .01ms !important; }
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- Success Notification -->
+<div class="app-shell">
 
-    <div id="successToast" class="toast">
-        <span>✓</span>
-        <span id="toastMessage">
-            Medical Answer Generated Successfully!
-        </span>
-    </div>
+    <!-- NAVBAR -->
 
+    <nav class="navbar">
 
-    <div class="container">
+        <a href="/#home" class="brand">
+            <div class="brand-icon">✚</div>
+            <div class="brand-name">MediSense<span> AI</span></div>
+        </a>
 
-        <!-- Header -->
+        <div class="nav-links">
+            <a href="/#home">Home</a>
+            <a href="/#features">Features</a>
 
-        <header>
+            {% if session.get('user_id') %}
+                <a href="/ai-workspace" class="new-nav-link">AI Workspace</a>
+                <a href="/dashboard" class="new-nav-link">Health Dashboard</a>
+                <a href="/report-history-page" class="new-nav-link">Report History</a>
+                <a href="/symptom-checker-page" class="new-nav-link">Symptom Checker</a>
+                <a href="/bmi-calculator-page" class="new-nav-link">BMI Calculator</a>
+                <a href="/" class="back-home">← Back to Home</a>
+            {% endif %}
+        </div>
 
-            <div class="logo">+</div>
+        <div class="account-actions">
 
-            <h1>Your Trusted Medical Advisor</h1>
+            {% if session.get('user_id') %}
 
-            <p>
-                Get simple, clear and helpful medical information
-                for your health concerns.
-            </p>
+                <span class="account-name">
+                    Hi, {{ session.get('user_name', 'User') }}
+                </span>
 
-            <div class="tagline">
-                ✦ YOUR PERSONAL AI HEALTH ASSISTANT
-            </div>
+                {% if session.get('role') == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+                {% endif %}
 
-        </header>
+                <form method="POST" action="{{ url_for('logout') }}">
+                    <button type="submit">Logout</button>
+                </form>
 
+            {% else %}
 
-        <!-- Query Form -->
+                <a href="{{ url_for('login') }}">Login</a>
+                <a class="register-link" href="{{ url_for('register') }}">Register</a>
 
-        <section class="form-section">
-
-            <form id="medicalForm">
-
-                <label for="user_input">
-                    Enter Your Medical Query
-                </label>
-
-                <textarea
-                    id="user_input"
-                    name="user_input"
-                    placeholder="Example: What are the causes, symptoms and prevention of diabetes?"
-                    maxlength="5000"
-                    required
-                ></textarea>
-
-                <button
-                    type="submit"
-                    id="submitBtn"
-                    class="submit-btn"
-                >
-                    ✦ Generate Medical Answer
-                </button>
-
-            </form>
-
-        </section>
-
-
-        <!-- Loading Message -->
-
-        <div class="loading" id="loading">
-
-            <span class="loading-dot"></span>
-
-            Your AI medical assistant is preparing your answer...
+            {% endif %}
 
         </div>
 
+        <div class="status-pill">
+            <span class="status-dot"></span>
+            AI ASSISTANT
+        </div>
 
-        <!-- Medical Response -->
+    </nav>
 
-        <section class="response" id="responseBox" hidden>
+    <main class="container">
 
-            <div class="response-header">
+        <!-- HOME HERO -->
 
-                <div class="response-icon">+</div>
+        <section class="hero" id="home">
 
-                <div>
+            <div class="hero-content">
 
-                    <h2>Medical Response</h2>
+                <div class="eyebrow">✦ INTELLIGENT HEALTHCARE PLATFORM</div>
 
-                    <p>AI-generated health information</p>
+                <h1>
+                    Understand Your Health
+                    <span class="gradient-text">Smarter With AI.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Your intelligent healthcare companion.
+                    Ask medical questions, understand laboratory
+                    reports and explore medical information
+                    through AI-powered assistance.
+                </p>
+
+                <div class="hero-actions">
+
+                    <button class="primary-btn" type="button" onclick="openToolPage('assistant')">
+                        Start AI Consultation →
+                    </button>
+
+                    <button class="secondary-btn" type="button" onclick="openToolPage('report')">
+                        Upload Medical Report
+                    </button>
+
+                </div>
+
+                {% if not session.get('user_id') %}
+                    <p class="hero-description" style="font-size:13px;margin-top:16px;">
+                        Login or create a free account to use the AI Assistant and Medical Report Analyzer.
+                    </p>
+                {% endif %}
+
+                <div class="hero-trust">
+                    <span><strong>✦</strong> Gemini Powered AI</span>
+                    <span><strong>✓</strong> Personal Health Tools</span>
+                    <span><strong>◈</strong> Smart Health Insights</span>
+                </div>
+
+            </div>
+
+            <div class="health-card">
+
+                <div class="health-card-header">
+                    <h3>Healthcare Intelligence</h3>
+                    <span class="live-badge">✦ AI POWERED</span>
+                </div>
+
+                <div class="health-illustration">
+                    <div class="health-circle">✚</div>
+                </div>
+
+                <div class="health-stats">
+                    <div class="health-stat">
+                        <strong>AI</strong>
+                        <span>Smart Assistance</span>
+                    </div>
+                    <div class="health-stat">
+                        <strong>24/7</strong>
+                        <span>Accessible Information</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FEATURES -->
+
+        <section id="features">
+
+            <div class="section-heading">
+
+                <div class="eyebrow">✦ EXPLORE OUR PLATFORM</div>
+
+                <h2>Intelligent Healthcare Features</h2>
+
+                <p>
+                    Discover your complete AI-powered healthcare ecosystem.
+                    From medical assistance to intelligent health tracking,
+                    everything is connected in one platform.
+                </p>
+
+            </div>
+
+            <div class="feature-grid">
+
+                <div class="feature-card">
+                    <div class="feature-icon">✦</div>
+                    <h5>AI Medical Assistant</h5>
+                    <p>Ask medical questions and receive understandable educational information powered by Gemini AI.</p>
+                    <a class="feature-link" href="javascript:void(0)" onclick="openToolPage('assistant')">Explore Assistant →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h5>Medical Report Analyzer</h5>
+                    <p>Upload laboratory reports and understand reported values, reference ranges and noteworthy observations.</p>
+                    <a class="feature-link" href="javascript:void(0)" onclick="openToolPage('report')">Analyze Report →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h5>AI Workspace</h5>
+                    <p>Explore your intelligent healthcare workspace with interactive health tools and AI-powered experiences.</p>
+                    <a class="feature-link" href="/ai-workspace">Open AI Workspace →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🧍</div>
+                    <h5>Digital Patient Twin</h5>
+                    <p>Explore an interactive 3D patient model and view your entered profile information and health metrics.</p>
+                    <a class="feature-link" href="/ai-workspace">Explore Patient Twin →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h5>Multi-Agent AI Council</h5>
+                    <p>Five specialized AI agents organize patient information, research health concepts and provide educational insights.</p>
+                    <a class="feature-link" href="/ai-workspace">Explore AI Council →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎛️</div>
+                    <h5>What-If Health Simulator</h5>
+                    <p>Explore educational scenarios involving sleep, exercise, hydration and nutrition habits.</p>
+                    <a class="feature-link" href="/ai-workspace">Try Health Simulator →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h5>Patient Journey Timeline</h5>
+                    <p>Follow your workspace activity and see the order in which you explore its different sections.</p>
+                    <a class="feature-link" href="/ai-workspace">View Patient Journey →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🩺</div>
+                    <h5>Clinical Case Simulator</h5>
+                    <p>Learn through sample clinical cases and educational healthcare scenarios.</p>
+                    <a class="feature-link" href="/ai-workspace">Explore Clinical Cases →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h5>Health Dashboard</h5>
+                    <p>Access your health dashboard and review the health information available in your account.</p>
+                    <a class="feature-link" href="/dashboard">Open Health Dashboard →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h5>Report History</h5>
+                    <p>Revisit your saved medical report analyses and access previously stored report information.</p>
+                    <a class="feature-link" href="/report-history-page">View Report History →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h5>Symptom Checker</h5>
+                    <p>Explore general educational information about symptoms and possible health-related considerations.</p>
+                    <a class="feature-link" href="/symptom-checker-page">Check Symptoms →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚖️</div>
+                    <h5>BMI Calculator</h5>
+                    <p>Calculate Body Mass Index using height and weight and understand general BMI categories.</p>
+                    <a class="feature-link" href="/bmi-calculator-page">Calculate BMI →</a>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">👤</div>
+                    <h5>Patient Profile</h5>
+                    <p>Maintain your account and enter relevant health profile information for supported workspace features.</p>
+                    <a class="feature-link" href="/ai-workspace">Manage Health Profile →</a>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- AI WORKSPACE -->
+
+        <section id="workspace">
+
+            <div class="section-heading">
+                <h2 id="workspaceHeading">Your AI Healthcare Workspace</h2>
+                <p id="workspaceDescription">
+                    Chat with the AI assistant or upload a medical report for explanation.
+                </p>
+            </div>
+
+            <div class="workspace">
+
+                <!-- AI MEDICAL ASSISTANT -->
+
+                <div class="panel" id="chatPanel">
+
+                    <div class="panel-header">
+
+                        <div class="panel-title">
+                            <div class="panel-title-icon">✦</div>
+                            <div>
+                                <h1>AI Medical Assistant</h1>
+                                <p>Powered by Google Gemini</p>
+                            </div>
+                        </div>
+
+                        <span class="live-badge">● ONLINE</span>
+
+                    </div>
+
+                    <div class="panel-body">
+
+                        <div class="assistant-intro">
+                            <div class="assistant-avatar">✦</div>
+                            <div>
+                                <strong>MediSense AI Assistant</strong>
+                                <small>Your intelligent healthcare information companion</small>
+                            </div>
+                        </div>
+
+                        <div class="chat-toolbar">
+                            <span class="chat-toolbar-label">Conversation</span>
+                            <button type="button" class="chat-tool-btn" id="clearChatBtn">↻ Clear Chat</button>
+                        </div>
+
+                        <div class="chat-messages" id="chatMessages" aria-live="polite">
+
+                            <div class="message bot">
+                                <strong>Hello! Welcome to MediSense AI 👋</strong>
+                                <br><br>
+                                I'm your AI healthcare information assistant. You can ask me about:
+                                <br><br>
+                                • General medical information
+                                <br>
+                                • Understanding health terms
+                                <br>
+                                • Laboratory test explanations
+                                <br>
+                                • Healthy lifestyle information
+                                <br><br>
+                                What would you like to explore today?
+                            </div>
+
+                        </div>
+
+                        <div class="quick-prompts" id="quickPrompts">
+                            <button type="button" class="quick-prompt" data-prompt="Explain what a complete blood count (CBC) test measures.">🩸 CBC Test</button>
+                            <button type="button" class="quick-prompt" data-prompt="Explain common causes of tiredness and fatigue in general.">💡 Fatigue</button>
+                            <button type="button" class="quick-prompt" data-prompt="Share general tips for maintaining a healthy lifestyle.">🌿 Health Tips</button>
+                            <button type="button" class="quick-prompt" data-prompt="Explain blood pressure numbers and what they generally mean.">❤️ Blood Pressure</button>
+                        </div>
+
+                        <form id="chatForm">
+
+                            <div class="chat-input-area">
+
+                                <input
+                                    type="text"
+                                    class="chat-input"
+                                    id="chatInput"
+                                    placeholder="Ask your medical question..."
+                                    maxlength="5000"
+                                    autocomplete="off"
+                                    required
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="send-btn"
+                                    id="sendBtn"
+                                    aria-label="Send message"
+                                >➤</button>
+
+                            </div>
+
+                        </form>
+
+                        <p class="chat-note">
+                            ✦ AI-generated information is educational and does not replace professional medical advice.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- MEDICAL REPORT ANALYZER -->
+
+                <div class="panel" id="reportPanel">
+
+                    <div class="panel-header">
+
+                        <div class="panel-title">
+                            <div class="panel-title-icon">📋</div>
+                            <div>
+                                <h1>Medical Report Analyzer</h1>
+                                <p>AI-powered report explanation</p>
+                            </div>
+                        </div>
+
+                        <span class="live-badge">✦ SMART ANALYSIS</span>
+
+                    </div>
+
+                    <div class="panel-body">
+
+                        <form id="reportForm">
+
+                            <input
+                                type="file"
+                                id="reportInput"
+                                name="report"
+                                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                            >
+
+                            <div
+                                class="upload-zone"
+                                id="uploadZone"
+                                role="button"
+                                tabindex="0"
+                                aria-label="Choose medical report"
+                            >
+
+                                <div class="upload-icon">📁</div>
+
+                                <h1>Upload Your Medical Report</h1>
+
+                                <p>
+                                    Drag and drop your file here
+                                    <br>
+                                    or <span class="browse-text">browse files</span>
+                                </p>
+
+                                <p style="margin-top:10px;">
+                                    PDF, JPG, PNG · Maximum 15 MB
+                                </p>
+
+                            </div>
+
+                            <div class="file-info" id="fileInfo">
+
+                                <div class="file-details">
+                                    <div class="file-symbol" id="fileSymbol">📄</div>
+                                    <div>
+                                        <div class="file-name" id="fileName"></div>
+                                        <div class="file-size" id="fileSize"></div>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="remove-file" id="removeFile">
+                                    ✕ Remove
+                                </button>
+
+                            </div>
+
+                            <div class="file-preview" id="filePreview">
+                                <img id="imagePreview" alt="Selected medical report preview">
+                                <p id="previewCaption"></p>
+                            </div>
+
+                            <label class="question-label" for="reportQuestion">
+                                What would you like to understand?
+                            </label>
+
+                            <textarea
+                                class="report-question"
+                                id="reportQuestion"
+                                name="question"
+                                maxlength="2000"
+                                placeholder="Example: Explain my blood report and identify any values outside the reference range."
+                            ></textarea>
+
+                            <div class="report-suggestions">
+                                <button type="button" class="report-suggestion" data-question="Explain all the values in my report in simple language.">Explain all values</button>
+                                <button type="button" class="report-suggestion" data-question="Identify values outside their reference ranges and explain what they may mean.">Abnormal values</button>
+                                <button type="button" class="report-suggestion" data-question="Summarize the important observations in this report.">Key observations</button>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="analyze-btn"
+                                id="analyzeBtn"
+                            >
+                                ✦ Analyze Medical Report
+                            </button>
+
+                            <p class="upload-security">
+                                🔒 Your report is processed by the application for analysis.
+                                Avoid uploading documents you do not have permission to share.
+                            </p>
+
+                        </form>
+
+                        <div class="analysis-progress" id="analysisProgress">
+                            <div class="progress-top">
+                                <span id="progressText">Preparing your report analysis...</span>
+                                <span>AI</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="result-section" id="resultSection">
+
+                            <div class="result-heading">
+                                <span>✦ AI Report Analysis</span>
+                                <span>✓</span>
+                            </div>
+
+                            <div class="result-content" id="resultContent"></div>
+
+                            <div class="result-actions">
+                                <button type="button" class="copy-result-btn" id="copyResultBtn">
+                                    ▣ Copy Analysis
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
             </div>
 
-            <div id="responseText"></div>
+        </section>
+
+        <!-- MEDICAL DISCLAIMER -->
+
+        <section class="disclaimer">
+
+            <div class="disclaimer-icon">⚕️</div>
+
+            <div>
+                <h3>Important Medical Disclaimer</h3>
+                <p>
+                    MediSense AI provides educational medical information and explanations of uploaded
+                    laboratory reports. It does not provide a confirmed diagnosis, prescribe medication or
+                    replace a qualified healthcare professional. Always consult your doctor regarding medical
+                    decisions and abnormal test results. Seek urgent medical care for emergencies.
+                </p>
+            </div>
 
         </section>
 
+    </main>
 
-        <!-- Footer -->
+    <!-- FOOTER -->
 
-        <footer>
+    <footer>
+        <strong>MediSense AI</strong>
+        <br>
+        Intelligent Healthcare Assistance
+        <br>
+        © 2026 MediSense AI. For educational purposes only.
+    </footer>
 
-            © 2026 Your Medical Advisor |
-            Powered by AI Technology
+</div>
 
-        </footer>
+<!-- FLOATING AI CONSULTATION BUTTON -->
 
-    </div>
+<button
+    type="button"
+    class="floating-ai"
+    onclick="openToolPage('assistant')"
+    aria-label="Open AI Medical Assistant"
+>
+    <span class="floating-ai-icon">✦</span>
+    <span>AI Consultation</span>
+</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+
+/* =====================================
+   PAGE NAVIGATION
+===================================== */
+
+function openToolPage(page) {
+
+    const allowedPages = ["assistant", "report", "workspace"];
+
+    if (!allowedPages.includes(page)) return;
+
+    const isLoggedIn = {{ 'true' if session.get('user_id') else 'false' }};
+
+    if (!isLoggedIn) {
+        window.location.href =
+            "{{ url_for('login', next='/?page=') }}" +
+            encodeURIComponent(page);
+        return;
+    }
+
+    window.location.href = "/?page=" + encodeURIComponent(page);
+}
 
 
-    <script>
+/* =====================================
+   SET PAGE MODE
+===================================== */
 
-        const medicalForm =
-            document.getElementById("medicalForm");
+(function setPageMode() {
 
-        const userInput =
-            document.getElementById("user_input");
+    const page = new URLSearchParams(window.location.search).get("page");
 
-        const submitBtn =
-            document.getElementById("submitBtn");
+    if (["assistant", "report", "workspace"].includes(page)) {
+        document.body.classList.add("tool-page");
+    } else {
+        document.body.classList.add("home-page");
+    }
 
-        const loading =
-            document.getElementById("loading");
-
-        const responseBox =
-            document.getElementById("responseBox");
-
-        const responseText =
-            document.getElementById("responseText");
-
-        const successToast =
-            document.getElementById("successToast");
+})();
 
 
-        // --------------------------------
-        // Toast Notification
-        // --------------------------------
+/* =====================================
+   INITIALIZE TOOL PAGE
+===================================== */
 
-        let toastTimer;
+(function initializeToolPage() {
 
-        function showToast(message) {
+    const page = new URLSearchParams(window.location.search).get("page");
 
-            document.getElementById("toastMessage").textContent =
-                message;
+    const chatPanel = document.getElementById("chatPanel");
+    const reportPanel = document.getElementById("reportPanel");
 
-            successToast.classList.add("show");
+    const heading = document.getElementById("workspaceHeading");
+    const description = document.getElementById("workspaceDescription");
 
-            clearTimeout(toastTimer);
+    if (page === "assistant") {
 
-            toastTimer = setTimeout(function() {
+        document.body.classList.add("tool-page");
 
-                successToast.classList.remove("show");
+        chatPanel.hidden = false;
+        reportPanel.hidden = true;
 
-            }, 3500);
+        heading.textContent = "AI Medical Consultation";
+        description.textContent =
+            "Ask your healthcare questions and receive AI-powered educational information.";
 
+        document.title = "AI Medical Consultation | MediSense AI";
+
+    } else if (page === "report") {
+
+        document.body.classList.add("tool-page");
+
+        chatPanel.hidden = true;
+        reportPanel.hidden = false;
+
+        heading.textContent = "Intelligent Medical Report Analysis";
+        description.textContent =
+            "Upload your medical report to understand its values and observations.";
+
+        document.title = "Medical Report Analyzer | MediSense AI";
+
+    } else if (page === "workspace") {
+
+        document.body.classList.add("tool-page");
+
+        chatPanel.hidden = false;
+        reportPanel.hidden = false;
+
+        heading.textContent = "Your AI Healthcare Workspace";
+        description.textContent =
+            "Chat with the AI assistant or upload a medical report for explanation.";
+
+        document.title = "AI Healthcare Workspace | MediSense AI";
+
+    } else {
+
+        document.body.classList.add("home-page");
+
+        chatPanel.hidden = false;
+        reportPanel.hidden = false;
+
+    }
+
+})();
+
+
+/* =====================================
+   COMMON ELEMENTS
+===================================== */
+
+const chatForm = document.getElementById("chatForm");
+const chatInput = document.getElementById("chatInput");
+const chatMessages = document.getElementById("chatMessages");
+const sendBtn = document.getElementById("sendBtn");
+
+const reportForm = document.getElementById("reportForm");
+const reportInput = document.getElementById("reportInput");
+const uploadZone = document.getElementById("uploadZone");
+
+const fileInfo = document.getElementById("fileInfo");
+const fileName = document.getElementById("fileName");
+const fileSize = document.getElementById("fileSize");
+const fileSymbol = document.getElementById("fileSymbol");
+
+const removeFile = document.getElementById("removeFile");
+const analyzeBtn = document.getElementById("analyzeBtn");
+
+const resultSection = document.getElementById("resultSection");
+const resultContent = document.getElementById("resultContent");
+
+const reportQuestion = document.getElementById("reportQuestion");
+const toast = document.getElementById("toast");
+
+const filePreview = document.getElementById("filePreview");
+const imagePreview = document.getElementById("imagePreview");
+const previewCaption = document.getElementById("previewCaption");
+const analysisProgress = document.getElementById("analysisProgress");
+const progressText = document.getElementById("progressText");
+
+let selectedFile = null;
+let previewObjectURL = null;
+let latestAnalysisText = "";
+
+
+/* =====================================
+   TOAST NOTIFICATION
+===================================== */
+
+function showToast(message) {
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3500);
+
+}
+
+
+/* =====================================
+   SAFE MARKDOWN RENDERER
+===================================== */
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, character => {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return entities[character];
+
+    });
+
+}
+
+
+function inlineFormat(text) {
+
+    return text
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+}
+
+
+function renderMarkdown(markdown) {
+
+    let source = escapeHTML(markdown || "");
+
+    const codeBlocks = [];
+
+    source = source.replace(
+        /```([\s\S]*?)```/g,
+        (match, code) => {
+            const index = codeBlocks.length;
+            codeBlocks.push(code);
+            return `@@CODEBLOCK${index}@@`;
+        }
+    );
+
+    const lines = source.split("\n");
+    const output = [];
+
+    let insideList = false;
+    let listType = "";
+
+    function closeList() {
+        if (insideList) {
+            output.push(listType === "ol" ? "</ol>" : "</ul>");
+            insideList = false;
+            listType = "";
+        }
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+
+        let line = lines[i].trim();
+
+        if (!line) {
+            closeList();
+            continue;
         }
 
-
-        // --------------------------------
-        // Safe Markdown-like Formatting
-        // --------------------------------
-
-        function addFormattedText(element, text) {
-
-            const parts = text.split(/(\*\*.*?\*\*)/g);
-
-            parts.forEach(function(part) {
-
-                if (part.startsWith("**") && part.endsWith("**")) {
-
-                    const strong = document.createElement("strong");
-
-                    strong.textContent = part.slice(2, -2);
-
-                    element.appendChild(strong);
-
-                } else {
-
-                    element.appendChild(
-                        document.createTextNode(part)
-                    );
-
-                }
-
-            });
-
+        if (/^@@CODEBLOCK\d+@@$/.test(line)) {
+            closeList();
+            output.push(line);
+            continue;
         }
 
+        if (line.startsWith("|")) {
 
-        function renderResponse(text) {
+            closeList();
 
-            responseText.replaceChildren();
+            const cells = line
+                .split("|")
+                .slice(1, -1)
+                .map(cell => cell.trim());
 
-            const lines = text.split("\n");
+            const separator = cells.every(cell => /^:?-{2,}:?$/.test(cell));
 
-            let currentList = null;
-            let currentListType = null;
-
-            function closeList() {
-
-                currentList = null;
-                currentListType = null;
-
+            if (!separator) {
+                output.push(
+                    "<p>" +
+                    cells.map(cell => `<span>${inlineFormat(cell)}</span>`).join(" &nbsp; | &nbsp; ") +
+                    "</p>"
+                );
             }
 
-            lines.forEach(function(line) {
+            continue;
+        }
 
-                const trimmed = line.trim();
+        if (/^###\s+/.test(line)) {
+            closeList();
+            output.push(`<h3>${inlineFormat(line.replace(/^###\s+/, ""))}</h3>`);
+            continue;
+        }
 
-                if (!trimmed || trimmed === "---") {
+        if (/^##\s+/.test(line)) {
+            closeList();
+            output.push(`<h2>${inlineFormat(line.replace(/^##\s+/, ""))}</h2>`);
+            continue;
+        }
 
-                    closeList();
-                    return;
+        if (/^#\s+/.test(line)) {
+            closeList();
+            output.push(`<h2>${inlineFormat(line.replace(/^#\s+/, ""))}</h2>`);
+            continue;
+        }
 
-                }
+        if (/^[-*]\s+/.test(line)) {
 
-                // Headings
-
-                if (trimmed.startsWith("### ") ||
-                    trimmed.startsWith("## ") ||
-                    trimmed.startsWith("# ")) {
-
-                    closeList();
-
-                    const heading = document.createElement("h3");
-
-                    heading.textContent = trimmed.replace(/^#{1,3}\s+/, "");
-
-                    responseText.appendChild(heading);
-
-                    return;
-
-                }
-
-                // Bullet points
-
-                const bulletMatch = trimmed.match(/^[-*•]\s+(.+)/);
-
-                if (bulletMatch) {
-
-                    if (currentListType !== "ul") {
-
-                        closeList();
-
-                        currentList =
-                            document.createElement("ul");
-
-                        currentListType = "ul";
-
-                        responseText.appendChild(currentList);
-
-                    }
-
-                    const li = document.createElement("li");
-
-                    addFormattedText(li, bulletMatch[1]);
-
-                    currentList.appendChild(li);
-
-                    return;
-
-                }
-
-                // Numbered points
-
-                const numberMatch =
-                    trimmed.match(/^\d+[.)]\s+(.+)/);
-
-                if (numberMatch) {
-
-                    if (currentListType !== "ol") {
-
-                        closeList();
-
-                        currentList =
-                            document.createElement("ol");
-
-                        currentListType = "ol";
-
-                        responseText.appendChild(currentList);
-
-                    }
-
-                    const li = document.createElement("li");
-
-                    addFormattedText(li, numberMatch[1]);
-
-                    currentList.appendChild(li);
-
-                    return;
-
-                }
-
-                // Normal paragraph
-
+            if (!insideList || listType !== "ul") {
                 closeList();
+                output.push("<ul>");
+                insideList = true;
+                listType = "ul";
+            }
 
-                const paragraph = document.createElement("p");
-
-                addFormattedText(paragraph, trimmed);
-
-                responseText.appendChild(paragraph);
-
-            });
-
+            output.push(`<li>${inlineFormat(line.replace(/^[-*]\s+/, ""))}</li>`);
+            continue;
         }
 
+        if (/^\d+\.\s+/.test(line)) {
 
-        // --------------------------------
-        // Submit Medical Query
-        // --------------------------------
-
-        medicalForm.addEventListener("submit", async function(event) {
-
-            event.preventDefault();
-
-            const query = userInput.value.trim();
-
-            if (!query) {
-
-                alert("Please enter your medical query.");
-
-                return;
-
+            if (!insideList || listType !== "ol") {
+                closeList();
+                output.push("<ol>");
+                insideList = true;
+                listType = "ol";
             }
 
-            // Keep the original query in textarea.
-            // Never clear it after submission.
+            output.push(`<li>${inlineFormat(line.replace(/^\d+\.\s+/, ""))}</li>`);
+            continue;
+        }
 
-            submitBtn.disabled = true;
+        closeList();
+        output.push(`<p>${inlineFormat(line)}</p>`);
+    }
 
-            submitBtn.textContent = "Generating Answer...";
+    closeList();
 
-            loading.style.display = "block";
+    let html = output.join("");
 
-            responseBox.hidden = false;
+    html = html.replace(
+        /@@CODEBLOCK(\d+)@@/g,
+        (match, index) => `<pre><code>${codeBlocks[Number(index)]}</code></pre>`
+    );
 
-            responseText.classList.remove("error");
+    return html;
+}
 
-            responseText.textContent = "Preparing your medical response...";
 
+/* =====================================
+   CHAT MESSAGE
+===================================== */
 
-            let fullResponse = "";
+function addMessage(text, type) {
 
-            let successful = false;
+    const message = document.createElement("div");
 
+    message.className = "message " + type;
 
-            try {
+    if (type === "bot") {
+        message.innerHTML = renderMarkdown(text);
+    } else {
+        message.textContent = text;
+    }
 
-                const response = await fetch("/stream", {
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 
-                    method: "POST",
+    return message;
+}
 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
 
-                    body: JSON.stringify({
-                        user_input: query
-                    })
+/* =====================================
+   TYPING ANIMATION
+===================================== */
 
-                });
+function showTypingIndicator() {
 
+    const indicator = document.createElement("div");
 
-                if (!response.ok) {
+    indicator.className = "message bot";
+    indicator.id = "typingIndicator";
 
-                    let errorMessage = "Unable to generate response.";
+    indicator.innerHTML = `
+        <span style="font-weight:800;color:#5267ed;font-size:11px;">
+            MEDISENSE AI IS THINKING
+        </span>
+        <br>
+        <span class="typing-indicator">
+            <span></span><span></span><span></span>
+        </span>
+    `;
 
-                    try {
+    chatMessages.appendChild(indicator);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 
-                        const errorData = await response.json();
+    return indicator;
+}
 
-                        errorMessage =
-                            errorData.error || errorMessage;
 
-                    } catch (e) {}
+/* =====================================
+   CHATBOT STREAMING
+===================================== */
 
-                    throw new Error(errorMessage);
+chatForm.addEventListener("submit", async function(event) {
 
-                }
+    event.preventDefault();
 
+    const question = chatInput.value.trim();
 
-                if (!response.body) {
+    if (!question) {
+        showToast("Please enter your medical question.");
+        return;
+    }
 
-                    throw new Error(
-                        "Streaming is not supported by this browser."
-                    );
+    if (question.length > 5000) {
+        showToast("Question is too long.");
+        return;
+    }
 
-                }
+    addMessage(question, "user");
 
+    chatInput.value = "";
 
-                const reader = response.body.getReader();
+    sendBtn.disabled = true;
+    chatInput.disabled = true;
 
-                const decoder = new TextDecoder();
+    const typingIndicator = showTypingIndicator();
 
+    let botMessage = null;
 
-                while (true) {
+    try {
 
-                    const result = await reader.read();
+        const response = await fetch("/stream", {
 
-                    if (result.done) {
-                        break;
-                    }
+            method: "POST",
 
-                    const chunk = decoder.decode(
-                        result.value,
-                        { stream: true }
-                    );
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-                    fullResponse += chunk;
-
-                    renderResponse(fullResponse);
-
-                }
-
-
-                fullResponse += decoder.decode();
-
-                renderResponse(fullResponse);
-
-
-                // Detect backend error messages
-
-                const isError =
-                    fullResponse.includes("**Temporary Error:**") ||
-                    fullResponse.includes("**API Limit Reached:**") ||
-                    fullResponse.includes("**Error:**");
-
-
-                if (!fullResponse.trim()) {
-
-                    throw new Error(
-                        "No answer received. Please try again."
-                    );
-
-                }
-
-
-                if (isError) {
-
-                    responseText.classList.add("error");
-
-                    throw new Error(
-                        "Gemini could not generate the answer."
-                    );
-
-                }
-
-
-                successful = true;
-
-
-            } catch (error) {
-
-                console.error("Medical Assistant Error:", error);
-
-                responseText.classList.add("error");
-
-                if (!fullResponse.trim()) {
-
-                    responseText.textContent =
-                        "Error: " + error.message;
-
-                } else {
-
-                    const errorMessage =
-                        document.createElement("p");
-
-                    errorMessage.textContent =
-                        "Connection interrupted: " + error.message;
-
-                    responseText.appendChild(errorMessage);
-
-                }
-
-
-            } finally {
-
-                loading.style.display = "none";
-
-                submitBtn.disabled = false;
-
-                submitBtn.textContent =
-                    "✦ Generate Medical Answer";
-
-
-                if (successful) {
-
-                    showToast(
-                        "Medical Answer Generated Successfully!"
-                    );
-
-                }
-
-            }
+            body: JSON.stringify({
+                user_input: question
+            })
 
         });
 
-    </script>
+        if (!response.ok) {
+
+            const errorData = await response.json().catch(() => ({}));
+
+            throw new Error(errorData.error || "Server request failed.");
+
+        }
+
+        if (!response.body) {
+            throw new Error("Streaming response unavailable.");
+        }
+
+        typingIndicator.remove();
+
+        botMessage = document.createElement("div");
+        botMessage.className = "message bot";
+        chatMessages.appendChild(botMessage);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        let fullResponse = "";
+
+        while (true) {
+
+            const { value, done } = await reader.read();
+
+            if (done) break;
+
+            fullResponse += decoder.decode(value, { stream: true });
+
+            botMessage.innerHTML = renderMarkdown(fullResponse);
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        }
+
+        fullResponse += decoder.decode();
+
+        botMessage.innerHTML = renderMarkdown(fullResponse);
+
+        if (!fullResponse.trim()) {
+            botMessage.textContent = "No response received. Please try again.";
+        }
+
+    } catch (error) {
+
+        if (typingIndicator.isConnected) {
+            typingIndicator.remove();
+        }
+
+        if (botMessage) {
+            botMessage.textContent = "Error: " + error.message;
+        } else {
+            addMessage("Error: " + error.message, "bot");
+        }
+
+        showToast(error.message);
+
+    } finally {
+
+        sendBtn.disabled = false;
+        chatInput.disabled = false;
+        chatInput.focus();
+
+    }
+
+});
+
+
+/* =====================================
+   QUICK CHAT PROMPTS
+===================================== */
+
+document.querySelectorAll(".quick-prompt").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        const prompt = this.dataset.prompt;
+
+        if (!prompt) return;
+
+        chatInput.value = prompt;
+        chatInput.focus();
+
+        chatForm.requestSubmit();
+
+    });
+
+});
+
+
+/* =====================================
+   CLEAR CHAT
+===================================== */
+
+document.getElementById("clearChatBtn").addEventListener("click", function() {
+
+    if (sendBtn.disabled) {
+        showToast("Please wait until the current response finishes.");
+        return;
+    }
+
+    chatMessages.innerHTML = `
+        <div class="message bot">
+            <strong>New conversation started! 👋</strong>
+            <br><br>
+            Hello! I'm your MediSense AI healthcare information assistant.
+            What would you like to understand today?
+        </div>
+    `;
+
+    showToast("Conversation cleared.");
+
+});
+
+
+/* =====================================
+   FILE SIZE FORMAT
+===================================== */
+
+function formatFileSize(bytes) {
+
+    if (bytes < 1024) return bytes + " B";
+
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+
+}
+
+
+/* =====================================
+   CLEAN FILE PREVIEW
+===================================== */
+
+function clearFilePreview() {
+
+    if (previewObjectURL) {
+        URL.revokeObjectURL(previewObjectURL);
+        previewObjectURL = null;
+    }
+
+    imagePreview.removeAttribute("src");
+    filePreview.classList.remove("visible");
+    previewCaption.textContent = "";
+
+}
+
+
+/* =====================================
+   SELECT FILE
+===================================== */
+
+function selectFile(file) {
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+    ];
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const allowedExtensions = ["pdf", "jpg", "jpeg", "png"];
+
+    const validType =
+        allowedTypes.includes(file.type) ||
+        allowedExtensions.includes(extension);
+
+    if (!validType) {
+
+        showToast("Only PDF, JPG and PNG files are supported.");
+        reportInput.value = "";
+        return;
+
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+
+        showToast("Maximum file size is 15 MB.");
+        reportInput.value = "";
+        return;
+
+    }
+
+    if (file.size === 0) {
+
+        showToast("The selected file is empty.");
+        reportInput.value = "";
+        return;
+
+    }
+
+    selectedFile = file;
+
+    clearFilePreview();
+
+    fileName.textContent = file.name;
+    fileSize.textContent = formatFileSize(file.size);
+
+    fileInfo.classList.add("visible");
+    resultSection.classList.remove("visible");
+
+    if (extension === "pdf") {
+
+        fileSymbol.textContent = "📕";
+        previewCaption.textContent = "PDF document selected: " + file.name;
+        filePreview.classList.add("visible");
+
+    } else {
+
+        fileSymbol.textContent = "🖼️";
+
+        previewObjectURL = URL.createObjectURL(file);
+        imagePreview.src = previewObjectURL;
+
+        previewCaption.textContent = "Image preview: " + file.name;
+
+        filePreview.classList.add("visible");
+
+    }
+
+    showToast("Medical report selected successfully.");
+
+}
+
+
+/* =====================================
+   FILE SELECT EVENTS
+===================================== */
+
+uploadZone.addEventListener("click", function() {
+    reportInput.click();
+});
+
+
+uploadZone.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        reportInput.click();
+    }
+
+});
+
+
+reportInput.addEventListener("change", function() {
+    selectFile(this.files[0]);
+});
+
+
+/* =====================================
+   REMOVE FILE
+===================================== */
+
+removeFile.addEventListener("click", function() {
+
+    selectedFile = null;
+
+    reportInput.value = "";
+
+    fileInfo.classList.remove("visible");
+
+    clearFilePreview();
+
+    resultSection.classList.remove("visible");
+    analysisProgress.classList.remove("visible");
+
+    showToast("File removed.");
+
+});
+
+
+/* =====================================
+   DRAG AND DROP
+===================================== */
+
+["dragenter", "dragover"].forEach(eventName => {
+
+    uploadZone.addEventListener(eventName, event => {
+
+        event.preventDefault();
+        uploadZone.classList.add("dragover");
+
+    });
+
+});
+
+
+["dragleave", "drop"].forEach(eventName => {
+
+    uploadZone.addEventListener(eventName, event => {
+
+        event.preventDefault();
+        uploadZone.classList.remove("dragover");
+
+    });
+
+});
+
+
+uploadZone.addEventListener("drop", function(event) {
+
+    const file = event.dataTransfer.files[0];
+
+    if (!file) return;
+
+    selectFile(file);
+
+    if (selectedFile === file) {
+
+        const transfer = new DataTransfer();
+
+        transfer.items.add(file);
+
+        reportInput.files = transfer.files;
+
+    }
+
+});
+
+
+/* =====================================
+   REPORT QUESTION SUGGESTIONS
+===================================== */
+
+document.querySelectorAll(".report-suggestion").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        reportQuestion.value = this.dataset.question || "";
+
+        reportQuestion.focus();
+
+        showToast("Question added.");
+
+    });
+
+});
+
+
+/* =====================================
+   COPY ANALYSIS
+===================================== */
+
+document.getElementById("copyResultBtn").addEventListener("click", async function() {
+
+    if (!latestAnalysisText) {
+        showToast("There is no analysis to copy.");
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(latestAnalysisText);
+
+        showToast("Analysis copied to clipboard.");
+
+    } catch (error) {
+
+        const temporary = document.createElement("textarea");
+
+        temporary.value = latestAnalysisText;
+        document.body.appendChild(temporary);
+
+        temporary.select();
+        document.execCommand("copy");
+
+        temporary.remove();
+
+        showToast("Analysis copied.");
+
+    }
+
+});
+
+
+/* =====================================
+   MEDICAL REPORT ANALYSIS
+===================================== */
+
+reportForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!selectedFile) {
+        showToast("Please upload a medical report first.");
+        return;
+    }
+
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = "⏳ Analyzing Report...";
+
+    resultSection.classList.remove("visible");
+    analysisProgress.classList.add("visible");
+
+    progressText.textContent = "Uploading report for analysis...";
+
+    const progressMessages = [
+        "Uploading report for analysis...",
+        "AI is examining the report...",
+        "Organizing important observations...",
+        "Preparing your explanation..."
+    ];
+
+    let progressIndex = 0;
+
+    const progressTimer = setInterval(() => {
+
+        progressIndex = (progressIndex + 1) % progressMessages.length;
+
+        progressText.textContent = progressMessages[progressIndex];
+
+    }, 2200);
+
+    const formData = new FormData();
+
+    formData.append("report", selectedFile);
+
+    formData.append(
+        "question",
+        reportQuestion.value.trim() || "Please explain my medical report."
+    );
+
+    try {
+
+        const response = await fetch("/analyze-report", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Unable to analyze report.");
+        }
+
+        latestAnalysisText = data.analysis || "";
+
+        resultContent.innerHTML = renderMarkdown(latestAnalysisText);
+
+        analysisProgress.classList.remove("visible");
+        resultSection.classList.add("visible");
+
+        showToast("Medical report analysis completed.");
+
+        resultSection.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+    } catch (error) {
+
+        analysisProgress.classList.remove("visible");
+
+        resultSection.classList.add("visible");
+
+        resultContent.textContent = "Analysis failed: " + error.message;
+
+        latestAnalysisText = "";
+
+        showToast(error.message);
+
+    } finally {
+
+        clearInterval(progressTimer);
+
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "✦ Analyze Medical Report";
+
+    }
+
+});
+
+
+/* =====================================
+   BACKEND STATUS CHECK
+===================================== */
+
+async function checkBackend() {
+
+    try {
+
+        const response = await fetch("/health");
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "running") {
+            throw new Error("Backend unavailable.");
+        }
+
+        console.log("MediSense AI backend connected.");
+
+        console.log("Gemini configured:", data.gemini_configured);
+
+        console.log("Model:", data.model);
+
+    } catch (error) {
+
+        console.error("Backend status check failed:", error);
+
+    }
+
+}
+
+checkBackend();
+
+
+/* =====================================
+   CLEANUP TEMPORARY PREVIEW
+===================================== */
+
+window.addEventListener("beforeunload", function() {
+
+    if (previewObjectURL) {
+        URL.revokeObjectURL(previewObjectURL);
+    }
+
+});
+
+</script>
 
 </body>
-
 </html>

@@ -1,0 +1,1363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediSense AI | Advanced AI Workspace</title>
+
+    <meta
+        name="description"
+        content="MediSense AI advanced healthcare workspace with Digital Patient Twin, Multi-Agent AI Council, Health Simulator and Clinical Case Learning."
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='workspace.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="workspace-app">
+
+
+    <!-- ==========================================
+         SIDEBAR
+    =========================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">✚</div>
+
+            <div>
+
+                <h2>MediSense <span>AI</span></h2>
+
+                <small>INTELLIGENT HEALTHCARE</small>
+
+            </div>
+
+        </div>
+
+
+        <div class="sidebar-label">
+            WORKSPACE
+        </div>
+
+
+        <nav class="side-nav">
+
+            <a href="#overview">
+                ◈ Overview
+            </a>
+
+            <a href="#patient-twin">
+                ♧ Digital Patient Twin
+            </a>
+
+            <a href="#ai-council">
+                ✧ AI Council
+            </a>
+
+            <a href="#simulator">
+                ⌁ Health Simulator
+            </a>
+
+            <a href="#case-simulator">
+                ▣ Clinical Cases
+            </a>
+
+            <a href="#journey">
+                ◷ Patient Journey
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="profile-avatar">
+
+                {{ current_user_name[:1]|upper }}
+
+            </div>
+
+            <div class="profile-info">
+
+                <strong>{{ current_user_name }}</strong>
+
+                <small>Patient Workspace</small>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- ==========================================
+         MAIN CONTENT
+    =========================================== -->
+
+    <main class="main-content">
+
+
+        <!-- ==========================================
+             TOPBAR
+        =========================================== -->
+
+        <header class="topbar">
+
+            <div>
+
+                <div class="breadcrumb">
+                    MediSense AI / Workspace
+                </div>
+
+                <h2>AI Healthcare Workspace</h2>
+
+            </div>
+
+
+            <div class="top-actions">
+
+                <span class="online-status">
+
+                    <i></i>
+
+                    SYSTEM ONLINE
+
+                </span>
+
+
+                <a href="/" class="home-button">
+                    ← Home
+                </a>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- ==========================================
+             OVERVIEW SECTION
+        =========================================== -->
+
+        <section id="overview" class="workspace-overview">
+
+
+            <!-- QUICK METRICS -->
+
+            <section class="metrics-grid">
+
+
+                <div class="metric-card">
+
+                    <div class="metric-icon">
+                        ♡
+                    </div>
+
+                    <span>Heart Rate</span>
+
+                    <h2 id="heartRate">
+                        -- <small>BPM</small>
+                    </h2>
+
+                    <p id="heartRateStatus">
+                        Enter your measured reading below
+                    </p>
+
+                </div>
+
+
+
+                <div class="metric-card">
+
+                    <div class="metric-icon">
+                        ◉
+                    </div>
+
+                    <span>Blood Oxygen</span>
+
+                    <h2 id="oxygen">
+                        -- <small>%</small>
+                    </h2>
+
+                    <p id="oxygenStatus">
+                        Enter your measured reading below
+                    </p>
+
+                </div>
+
+
+
+                <div class="metric-card">
+
+                    <div class="metric-icon">
+                        ⌁
+                    </div>
+
+                    <span>Body Temperature</span>
+
+                    <h2 id="temperature">
+                        -- <small>°C</small>
+                    </h2>
+
+                    <p id="temperatureStatus">
+                        Enter your measured reading below
+                    </p>
+
+                </div>
+
+
+
+                <div class="metric-card">
+
+                    <div class="metric-icon">
+                        ⚖
+                    </div>
+
+                    <span>BMI</span>
+
+                    <h2 id="bmiValue">
+                        --
+                    </h2>
+
+                    <p id="bmiStatus">
+                        Enter your height and weight
+                    </p>
+
+                </div>
+
+
+            </section>
+
+
+        </section>
+
+
+
+        <!-- ==========================================
+             MANUAL HEALTH READINGS
+        =========================================== -->
+
+        <section class="section-block" id="health-readings">
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        HEALTH DATA / MANUAL INPUT
+                    </span>
+
+                    <h2>Health Readings</h2>
+
+                    <p>
+                        Enter values measured using your own health monitoring devices.
+                    </p>
+
+                </div>
+
+
+                <span class="section-tag">
+                    PERSONAL DATA
+                </span>
+
+            </div>
+
+
+
+            <div class="panel readings-panel">
+
+
+                <form id="vitalsForm">
+
+
+                    <div class="readings-grid">
+
+
+                        <div class="reading-field">
+
+                            <label for="heartRateInput">
+                                Heart Rate (BPM)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="heartRateInput"
+                                min="20"
+                                max="250"
+                                step="1"
+                                placeholder="Example: 72"
+                            >
+
+                        </div>
+
+
+
+                        <div class="reading-field">
+
+                            <label for="oxygenInput">
+                                Blood Oxygen (%)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="oxygenInput"
+                                min="50"
+                                max="100"
+                                step="0.1"
+                                placeholder="Example: 98"
+                            >
+
+                        </div>
+
+
+
+                        <div class="reading-field">
+
+                            <label for="temperatureInput">
+                                Body Temperature (°C)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="temperatureInput"
+                                min="30"
+                                max="45"
+                                step="0.1"
+                                placeholder="Example: 36.8"
+                            >
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+
+                        Update Health Readings
+
+                    </button>
+
+
+                </form>
+
+
+
+                <div
+                    id="vitalsResult"
+                    class="result-message"
+                    aria-live="polite"
+                >
+
+                    Your entered readings will appear in the dashboard above.
+
+                </div>
+
+
+
+                <p class="reading-disclaimer">
+
+                    These are manually entered values, not live device readings.
+
+                    Always verify measurements using a reliable medical device.
+
+                </p>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ==========================================
+             01. DIGITAL PATIENT TWIN
+        =========================================== -->
+
+        <section
+            id="patient-twin"
+            class="section-block"
+        >
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        01 / DIGITAL HEALTH MODEL
+                    </span>
+
+                    <h2>Digital Patient Twin</h2>
+
+                    <p>
+                        An interactive visual representation of your health profile.
+                    </p>
+
+                </div>
+
+
+                <span class="section-tag">
+                    3D EXPERIENCE
+                </span>
+
+            </div>
+
+
+
+            <div class="twin-grid">
+
+
+
+                <!-- 3D MODEL -->
+
+                <div class="twin-visual panel">
+
+
+                    <div class="panel-top">
+
+                        <span>
+                            3D BODY VISUALIZATION
+                        </span>
+
+                        <span class="live-dot">
+                            ● MODEL
+                        </span>
+
+                    </div>
+
+
+
+                    <div
+                        id="body3D"
+                        class="body-canvas"
+                        style="min-height:420px; width:100%; position:relative; overflow:hidden;"
+                    >
+
+
+                        <div class="body-placeholder">
+
+                            <div class="human-symbol">
+                                ♙
+                            </div>
+
+                            <p>
+                                3D Patient Model
+                            </p>
+
+                            <small id="modelStatus">
+
+                                Loading 3D visualization...
+
+                            </small>
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <div class="body-footer">
+
+                        <span>
+                            Digital Human Model
+                        </span>
+
+                        <span>
+                            Educational Visualization
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+
+
+                <!-- PATIENT PROFILE -->
+
+                <div class="patient-panel panel">
+
+
+                    <div class="panel-top">
+
+                        <span>
+                            PATIENT PROFILE
+                        </span>
+
+                        <span class="profile-badge">
+                            PERSONAL
+                        </span>
+
+                    </div>
+
+
+
+                    <form id="patientForm">
+
+
+                        <label for="patientAge">
+                            Age
+                        </label>
+
+                        <input
+                            type="number"
+                            id="patientAge"
+                            min="1"
+                            max="120"
+                            placeholder="Enter age"
+                            required
+                        >
+
+
+
+                        <label for="patientHeight">
+                            Height (cm)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="patientHeight"
+                            min="50"
+                            max="250"
+                            placeholder="Enter height"
+                            required
+                        >
+
+
+
+                        <label for="patientWeight">
+                            Weight (kg)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="patientWeight"
+                            min="2"
+                            max="400"
+                            placeholder="Enter weight"
+                            required
+                        >
+
+
+
+                        <label for="patientGender">
+                            Gender
+                        </label>
+
+
+                        <select
+                            id="patientGender"
+                            required
+                        >
+
+                            <option value="">
+                                Select gender
+                            </option>
+
+                            <option value="Male">
+                                Male
+                            </option>
+
+                            <option value="Female">
+                                Female
+                            </option>
+
+                            <option value="Other">
+                                Other
+                            </option>
+
+                            <option value="Prefer not to say">
+                                Prefer not to say
+                            </option>
+
+                        </select>
+
+
+
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+
+                            Update Patient Profile
+
+                        </button>
+
+
+                    </form>
+
+
+
+                    <div
+                        id="profileResult"
+                        class="result-message"
+                        aria-live="polite"
+                    >
+
+                        Add your details to calculate BMI.
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ==========================================
+             02. MULTI-AGENT AI COUNCIL
+        =========================================== -->
+
+        <section
+            id="ai-council"
+            class="section-block"
+        >
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        02 / INTELLIGENT COLLABORATION
+                    </span>
+
+                    <h2>Multi-Agent AI Council</h2>
+
+                    <p>
+                        Five specialized AI roles working together to organize health insights.
+                    </p>
+
+                </div>
+
+
+                <span class="section-tag">
+                    GEMINI POWERED
+                </span>
+
+            </div>
+
+
+
+            <div class="agents-grid">
+
+
+
+                <div class="agent-card">
+
+                    <div class="agent-icon blue">
+                        ◈
+                    </div>
+
+                    <h3>
+                        Data Agent
+                    </h3>
+
+                    <p>
+                        Organizes patient profile and available health information.
+                    </p>
+
+                    <span>
+                        DATA INTELLIGENCE
+                    </span>
+
+                </div>
+
+
+
+                <div class="agent-card">
+
+                    <div class="agent-icon purple">
+                        ⌕
+                    </div>
+
+                    <h3>
+                        Research Agent
+                    </h3>
+
+                    <p>
+                        Explains general medical information and health concepts.
+                    </p>
+
+                    <span>
+                        KNOWLEDGE SUPPORT
+                    </span>
+
+                </div>
+
+
+
+                <div class="agent-card">
+
+                    <div class="agent-icon orange">
+                        ⚠
+                    </div>
+
+                    <h3>
+                        Risk Agent
+                    </h3>
+
+                    <p>
+                        Highlights potential indicators that may need attention.
+                    </p>
+
+                    <span>
+                        RISK AWARENESS
+                    </span>
+
+                </div>
+
+
+
+                <div class="agent-card">
+
+                    <div class="agent-icon green">
+                        ✧
+                    </div>
+
+                    <h3>
+                        Lifestyle Agent
+                    </h3>
+
+                    <p>
+                        Provides general wellness and lifestyle suggestions.
+                    </p>
+
+                    <span>
+                        WELLNESS SUPPORT
+                    </span>
+
+                </div>
+
+
+
+                <div class="agent-card">
+
+                    <div class="agent-icon cyan">
+                        ▤
+                    </div>
+
+                    <h3>
+                        Clinical Summary
+                    </h3>
+
+                    <p>
+                        Combines available information into a readable summary.
+                    </p>
+
+                    <span>
+                        SUMMARY INTELLIGENCE
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+
+
+            <!-- AI COUNCIL ACTION -->
+
+            <div class="panel council-action">
+
+
+                <div>
+
+                    <h3>
+                        Run AI Council
+                    </h3>
+
+                    <p>
+                        Generate an educational summary using your entered profile.
+                    </p>
+
+                </div>
+
+
+
+                <button
+                    id="runCouncil"
+                    class="primary-button"
+                    type="button"
+                >
+
+                    ✧ Run AI Analysis
+
+                </button>
+
+
+            </div>
+
+
+
+
+            <!-- AI COUNCIL OUTPUT -->
+
+            <div
+                id="councilResult"
+                class="panel output-panel"
+                aria-live="polite"
+            >
+
+                <div class="output-placeholder">
+
+                    AI Council results will appear here.
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ==========================================
+             03. WHAT-IF HEALTH SIMULATOR
+        =========================================== -->
+
+        <section
+            id="simulator"
+            class="section-block"
+        >
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        03 / LIFESTYLE INTELLIGENCE
+                    </span>
+
+                    <h2>What-If Health Simulator</h2>
+
+                    <p>
+                        Explore hypothetical lifestyle scenarios and general wellness information.
+                    </p>
+
+                </div>
+
+
+                <span class="section-tag">
+                    INTERACTIVE
+                </span>
+
+            </div>
+
+
+
+            <div class="simulator-grid panel">
+
+
+
+                <!-- SLEEP -->
+
+                <div class="slider-group">
+
+
+                    <div class="slider-heading">
+
+                        <label for="sleepSlider">
+                            Sleep Duration
+                        </label>
+
+                        <strong id="sleepValue">
+                            8 hours
+                        </strong>
+
+                    </div>
+
+
+                    <input
+                        type="range"
+                        id="sleepSlider"
+                        min="3"
+                        max="12"
+                        value="8"
+                    >
+
+
+                </div>
+
+
+
+
+                <!-- EXERCISE -->
+
+                <div class="slider-group">
+
+
+                    <div class="slider-heading">
+
+                        <label for="exerciseSlider">
+                            Exercise per Week
+                        </label>
+
+                        <strong id="exerciseValue">
+                            3 days
+                        </strong>
+
+                    </div>
+
+
+                    <input
+                        type="range"
+                        id="exerciseSlider"
+                        min="0"
+                        max="7"
+                        value="3"
+                    >
+
+
+                </div>
+
+
+
+
+                <!-- WATER -->
+
+                <div class="slider-group">
+
+
+                    <div class="slider-heading">
+
+                        <label for="waterSlider">
+                            Daily Water Intake
+                        </label>
+
+                        <strong id="waterValue">
+                            2 L
+                        </strong>
+
+                    </div>
+
+
+                    <input
+                        type="range"
+                        id="waterSlider"
+                        min="0.5"
+                        max="5"
+                        step="0.5"
+                        value="2"
+                    >
+
+
+                </div>
+
+
+
+
+                <!-- NUTRITION -->
+
+                <div class="slider-group">
+
+
+                    <div class="slider-heading">
+
+                        <label for="nutritionSlider">
+                            Nutrition Quality
+                        </label>
+
+                        <strong id="nutritionValue">
+                            5 / 10
+                        </strong>
+
+                    </div>
+
+
+                    <input
+                        type="range"
+                        id="nutritionSlider"
+                        min="1"
+                        max="10"
+                        value="5"
+                    >
+
+
+                </div>
+
+
+
+
+                <button
+                    id="runSimulation"
+                    class="primary-button full-button"
+                    type="button"
+                >
+
+                    Run What-If Simulation →
+
+                </button>
+
+
+
+                <div
+                    id="simulationResult"
+                    class="simulation-result"
+                    aria-live="polite"
+                >
+
+                    <h3>
+                        Simulation Insights
+                    </h3>
+
+                    <p>
+                        Adjust the lifestyle values and run your simulation
+                        to explore general wellness considerations.
+                    </p>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+
+        <!-- ==========================================
+             04. AI CLINICAL CASE SIMULATOR
+        =========================================== -->
+
+        <section
+            id="case-simulator"
+            class="section-block"
+        >
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        04 / INTERACTIVE LEARNING
+                    </span>
+
+                    <h2>AI Clinical Case Simulator</h2>
+
+                    <p>
+                        Explore educational sample cases and learn about healthcare concepts.
+                    </p>
+
+                </div>
+
+
+                <span class="section-tag">
+                    LEARNING MODE
+                </span>
+
+            </div>
+
+
+
+            <div class="case-grid">
+
+
+
+                <!-- DIABETES CASE -->
+
+                <button
+                    class="case-card"
+                    data-case="diabetes"
+                    type="button"
+                >
+
+                    <span class="case-icon">
+                        ◉
+                    </span>
+
+                    <h3>
+                        Diabetes Management
+                    </h3>
+
+                    <p>
+                        Learn about glucose monitoring and general lifestyle considerations.
+                    </p>
+
+                    <span>
+                        Explore Case →
+                    </span>
+
+                </button>
+
+
+
+
+                <!-- HEART CASE -->
+
+                <button
+                    class="case-card"
+                    data-case="heart"
+                    type="button"
+                >
+
+                    <span class="case-icon">
+                        ♡
+                    </span>
+
+                    <h3>
+                        Heart Health
+                    </h3>
+
+                    <p>
+                        Learn about cardiovascular wellness and common risk factors.
+                    </p>
+
+                    <span>
+                        Explore Case →
+                    </span>
+
+                </button>
+
+
+
+
+                <!-- WEIGHT CASE -->
+
+                <button
+                    class="case-card"
+                    data-case="weight"
+                    type="button"
+                >
+
+                    <span class="case-icon">
+                        ⚖
+                    </span>
+
+                    <h3>
+                        Weight Management
+                    </h3>
+
+                    <p>
+                        Explore balanced nutrition and physical activity concepts.
+                    </p>
+
+                    <span>
+                        Explore Case →
+                    </span>
+
+                </button>
+
+
+
+
+                <!-- SLEEP CASE -->
+
+                <button
+                    class="case-card"
+                    data-case="sleep"
+                    type="button"
+                >
+
+                    <span class="case-icon">
+                        ☾
+                    </span>
+
+                    <h3>
+                        Sleep & Stress
+                    </h3>
+
+                    <p>
+                        Understand sleep habits and stress management basics.
+                    </p>
+
+                    <span>
+                        Explore Case →
+                    </span>
+
+                </button>
+
+
+            </div>
+
+
+
+
+            <!-- CASE RESULT -->
+
+            <div
+                id="caseResult"
+                class="panel case-result"
+                aria-live="polite"
+            >
+
+                <h3>
+                    Select an educational case
+                </h3>
+
+                <p>
+                    Your selected case information will appear here.
+                </p>
+
+            </div>
+
+
+        </section>
+
+
+
+
+        <!-- ==========================================
+             05. PATIENT JOURNEY TIMELINE
+        =========================================== -->
+
+        <section
+            id="journey"
+            class="section-block"
+        >
+
+
+            <div class="section-heading">
+
+
+                <div>
+
+                    <span class="eyebrow">
+                        05 / HEALTH PROGRESS
+                    </span>
+
+                    <h2>
+                        Patient Journey Timeline
+                    </h2>
+
+                    <p>
+                        Track the order in which you explore your healthcare workspace.
+                    </p>
+
+                </div>
+
+
+
+                <span class="section-tag">
+                    YOUR JOURNEY
+                </span>
+
+
+            </div>
+
+
+
+
+            <div
+                class="panel timeline"
+                id="journeyTimeline"
+            >
+
+
+                <div class="journey-empty">
+
+
+                    <div class="journey-empty-icon">
+                        ◷
+                    </div>
+
+
+                    <h3>
+                        Your journey starts here
+                    </h3>
+
+
+                    <p>
+                        Explore Digital Patient Twin, AI Council,
+                        Health Simulator and Clinical Cases.
+                        Your visited sections will appear here in order.
+                    </p>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+
+
+        <!-- ==========================================
+             DISCLAIMER
+        =========================================== -->
+
+        <footer class="workspace-footer">
+
+
+            <p>
+
+                MediSense AI provides educational health information and
+                wellness simulations, not medical diagnosis or treatment.
+                Always consult a qualified healthcare professional for medical decisions.
+
+            </p>
+
+
+            <span>
+                © 2026 MediSense AI
+            </span>
+
+
+        </footer>
+
+
+    </main>
+
+
+</div>
+
+
+
+<!-- ==========================================
+     THREE.JS - LOAD ONLY ONCE
+=========================================== -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"
+></script>
+
+
+
+<!-- ==========================================
+     MEDISENSE AI WORKSPACE JAVASCRIPT
+=========================================== -->
+
+<script
+    src="{{ url_for('static', filename='workspace.js') }}"
+></script>
+
+
+
+</body>
+
+</html>

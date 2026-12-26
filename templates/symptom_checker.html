@@ -1,0 +1,670 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Symptom Checker | MediSense AI</title>
+
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --bg: #07111f;
+        --card: #101f32;
+        --cyan: #39d5e8;
+        --purple: #9275ff;
+        --text: #edf6ff;
+        --muted: #91a4ba;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        width: 500px;
+        height: 500px;
+        background: #2869e8;
+        filter: blur(180px);
+        opacity: .15;
+        top: -200px;
+        left: -150px;
+        pointer-events: none;
+    }
+
+    body::after {
+        content: "";
+        position: fixed;
+        width: 450px;
+        height: 450px;
+        background: #8b5cf6;
+        filter: blur(180px);
+        opacity: .12;
+        bottom: -180px;
+        right: -100px;
+        pointer-events: none;
+    }
+
+    .navbar {
+        height: 75px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 7%;
+        background: rgba(8, 20, 35, .88);
+        border-bottom: 1px solid rgba(255,255,255,.08);
+        position: relative;
+        z-index: 2;
+    }
+
+    .brand {
+        color: white;
+        text-decoration: none;
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+    }
+
+    .brand span { color: var(--cyan); }
+
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+    }
+
+    .nav-links a {
+        color: #b5c5d8;
+        text-decoration: none;
+        font-size: 13px;
+        transition: .3s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .back-btn {
+        padding: 10px 17px;
+        border: 1px solid rgba(57,213,232,.35);
+        border-radius: 10px;
+        color: var(--cyan) !important;
+    }
+
+    .container {
+        max-width: 1120px;
+        margin: auto;
+        padding: 55px 22px 70px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero {
+        text-align: center;
+        margin-bottom: 38px;
+    }
+
+    .ai-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 17px;
+        border-radius: 30px;
+        border: 1px solid rgba(57,213,232,.3);
+        background: rgba(57,213,232,.08);
+        color: var(--cyan);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 22px;
+    }
+
+    .pulse {
+        width: 8px;
+        height: 8px;
+        background: var(--cyan);
+        border-radius: 50%;
+        box-shadow: 0 0 14px var(--cyan);
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        50% { opacity: .3; transform: scale(.7); }
+    }
+
+    .hero h1 {
+        font-size: clamp(30px, 5vw, 48px);
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin-bottom: 15px;
+    }
+
+    .gradient-text {
+        background: linear-gradient(90deg, var(--cyan), #a18aff);
+        -webkit-background-clip: text;
+        color: transparent;
+    }
+
+    .hero p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+        max-width: 620px;
+        margin: auto;
+    }
+
+    .workspace {
+        display: grid;
+        grid-template-columns: 1fr .85fr;
+        gap: 23px;
+        align-items: start;
+    }
+
+    .panel {
+        background: linear-gradient(145deg, rgba(19,37,58,.96), rgba(12,26,43,.96));
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 20px 60px rgba(0,0,0,.22);
+    }
+
+    .panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 26px;
+    }
+
+    .panel-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        font-size: 23px;
+        border-radius: 14px;
+        background: rgba(57,213,232,.12);
+        border: 1px solid rgba(57,213,232,.2);
+    }
+
+    .panel-heading h2 { font-size: 18px; margin-bottom: 5px; }
+    .panel-heading p { color: var(--muted); font-size: 11px; }
+
+    .field { margin-bottom: 20px; }
+
+    .field label {
+        display: block;
+        color: #d9e8f7;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        background: #0a192a;
+        color: white;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 11px;
+        padding: 14px;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: .25s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(57,213,232,.09);
+    }
+
+    textarea {
+        min-height: 145px;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    select option { background: #10243a; }
+
+    .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(100deg, #13b9d0, #7560ec);
+        color: white;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .3s;
+        box-shadow: 0 8px 28px rgba(40,171,221,.2);
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(40,171,221,.35);
+    }
+
+    .submit-btn:disabled {
+        opacity: .6;
+        cursor: wait;
+        transform: none;
+    }
+
+    .privacy {
+        margin-top: 15px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .info-card {
+        padding: 22px;
+        background: rgba(57,213,232,.055);
+        border: 1px solid rgba(57,213,232,.15);
+        border-radius: 16px;
+        margin-bottom: 17px;
+    }
+
+    .info-card h3 { font-size: 14px; margin-bottom: 15px; }
+
+    .info-item {
+        display: flex;
+        gap: 11px;
+        margin: 13px 0;
+        align-items: flex-start;
+    }
+
+    .info-item span:first-child {
+        color: var(--cyan);
+        font-size: 16px;
+    }
+
+    .info-item p {
+        color: #aebed0;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .steps-card {
+        padding: 22px;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 16px;
+        background: rgba(255,255,255,.025);
+    }
+
+    .steps-card h3 { font-size: 14px; margin-bottom: 18px; }
+
+    .step {
+        display: flex;
+        gap: 13px;
+        margin-bottom: 17px;
+    }
+
+    .step-number {
+        min-width: 27px;
+        height: 27px;
+        display: grid;
+        place-items: center;
+        background: rgba(146,117,255,.15);
+        color: #b6a5ff;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .step p { color: #aebed0; font-size: 11px; line-height: 1.7; }
+
+    .result-panel {
+        display: none;
+        margin-top: 25px;
+        padding: 25px;
+        background: linear-gradient(145deg, #12283e, #101d30);
+        border: 1px solid rgba(57,213,232,.25);
+        border-radius: 18px;
+        animation: appear .4s ease;
+    }
+
+    @keyframes appear {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .result-title h2 { font-size: 18px; }
+
+    .result-content {
+        color: #d1dfed;
+        font-size: 13px;
+        line-height: 1.9;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .loading {
+        display: none;
+        text-align: center;
+        padding: 25px;
+        color: var(--cyan);
+        font-size: 13px;
+    }
+
+    .loader {
+        width: 34px;
+        height: 34px;
+        border: 3px solid rgba(57,213,232,.15);
+        border-top-color: var(--cyan);
+        border-radius: 50%;
+        margin: 0 auto 14px;
+        animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .disclaimer {
+        margin-top: 23px;
+        padding: 14px;
+        background: rgba(255,185,80,.06);
+        border: 1px solid rgba(255,185,80,.15);
+        border-radius: 11px;
+        color: #c5b89f;
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    footer {
+        text-align: center;
+        color: #71849b;
+        font-size: 11px;
+        padding: 25px;
+        border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    @media(max-width:800px) {
+        .workspace { grid-template-columns: 1fr; }
+        .navbar { padding: 0 20px; }
+        .nav-links { gap: 12px; }
+        .nav-links a { font-size: 11px; }
+    }
+
+    @media(max-width:520px) {
+        .navbar { height: auto; padding: 18px; flex-wrap: wrap; gap: 14px; }
+        .nav-links { width: 100%; justify-content: space-between; }
+        .row { grid-template-columns: 1fr; gap: 0; }
+        .panel { padding: 20px; }
+        .container { padding-top: 35px; }
+    }
+    </style>
+    </head>
+
+    <body>
+
+    <nav class="navbar">
+        <a href="/" class="brand">MediSense<span> AI</span></a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/report-history-page">Reports</a>
+            <a href="/" class="back-btn">← Back Home</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="hero">
+            <div class="ai-badge">
+                <span class="pulse"></span>
+                AI POWERED HEALTH INTELLIGENCE
+            </div>
+
+            <h1>Understand Your <span class="gradient-text">Symptoms</span></h1>
+
+            <p>
+                Describe how you feel. Our AI assistant can help you understand
+                possible causes, identify warning signs and prepare for a
+                meaningful conversation with your doctor.
+            </p>
+        </section>
+
+        <div class="workspace">
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <div class="panel-icon">✚</div>
+                    <div>
+                        <h2>Symptom Analysis</h2>
+                        <p>Enter your health information below</p>
+                    </div>
+                </div>
+
+                <form id="symptomForm">
+
+                    <div class="row">
+                        <div class="field">
+                            <label>Your Age</label>
+                            <input type="number" id="age" min="1" max="120"
+                                placeholder="Enter your age" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Gender</label>
+                            <select id="gender" required>
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                                <option value="Prefer not to say">Prefer not to say</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>How long have you had these symptoms?</label>
+                        <select id="duration" required>
+                            <option value="">Select duration</option>
+                            <option value="Less than 24 hours">Less than 24 hours</option>
+                            <option value="1 to 3 days">1 to 3 days</option>
+                            <option value="4 to 7 days">4 to 7 days</option>
+                            <option value="1 to 2 weeks">1 to 2 weeks</option>
+                            <option value="More than 2 weeks">More than 2 weeks</option>
+                            <option value="Recurring symptoms">Recurring symptoms</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Describe Your Symptoms</label>
+                        <textarea id="symptoms"
+                            placeholder="Example: I have been experiencing headaches, mild fever and tiredness for the last two days..."
+                            required maxlength="3000"></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="analyzeBtn">
+                        ✦ Analyze My Symptoms
+                    </button>
+
+                    <p class="privacy">Your information is processed for this analysis.</p>
+
+                </form>
+
+            </section>
+
+            <aside>
+
+                <div class="info-card">
+                    <h3>✦ What AI Can Help You With</h3>
+
+                    <div class="info-item">
+                        <span>◈</span>
+                        <p><strong>Possible Causes</strong><br>Understand common reasons behind your symptoms.</p>
+                    </div>
+
+                    <div class="info-item">
+                        <span>◈</span>
+                        <p><strong>Warning Signs</strong><br>Learn which symptoms may require urgent medical attention.</p>
+                    </div>
+
+                    <div class="info-item">
+                        <span>◈</span>
+                        <p><strong>Doctor Preparation</strong><br>Get useful questions to discuss with your healthcare professional.</p>
+                    </div>
+                </div>
+
+                <div class="steps-card">
+                    <h3>How It Works</h3>
+
+                    <div class="step">
+                        <div class="step-number">01</div>
+                        <p>Enter your age, gender and symptom details.</p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">02</div>
+                        <p>Our AI processes the information you provide.</p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">03</div>
+                        <p>Review the educational insights and medical guidance.</p>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="loader"></div>
+            <strong>AI is analyzing your symptoms...</strong>
+            <p style="margin-top:8px;color:#91a4ba;font-size:11px;">
+                Please wait while MediSense AI prepares your analysis.
+            </p>
+        </div>
+
+        <section class="result-panel" id="resultPanel">
+            <div class="result-title">
+                <div class="panel-icon">✦</div>
+                <h2>AI Health Insights</h2>
+            </div>
+
+            <div class="result-content" id="resultContent"></div>
+        </section>
+
+        <div class="disclaimer">
+            IMPORTANT: This tool provides educational information only. It
+            cannot diagnose diseases or replace a qualified doctor. If you
+            experience chest pain, severe breathing difficulty, fainting,
+            sudden weakness or another medical emergency, seek emergency
+            medical care immediately.
+        </div>
+
+    </main>
+
+    <footer>
+        © 2026 MediSense AI · Intelligent Healthcare Assistance
+    </footer>
+
+    <script>
+    const form = document.getElementById("symptomForm");
+    const loading = document.getElementById("loading");
+    const resultPanel = document.getElementById("resultPanel");
+    const resultContent = document.getElementById("resultContent");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const age = document.getElementById("age").value;
+        const gender = document.getElementById("gender").value;
+        const duration = document.getElementById("duration").value;
+        const symptoms = document.getElementById("symptoms").value.trim();
+
+        if (!symptoms) {
+            alert("Please describe your symptoms.");
+            return;
+        }
+
+        loading.style.display = "block";
+        resultPanel.style.display = "none";
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "AI Analysis in Progress...";
+
+        try {
+            const response = await fetch("/symptom-checker", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    age: age,
+                    gender: gender,
+                    duration: duration,
+                    symptoms: symptoms
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+                window.location.href = "/login?next=/symptom-checker-page";
+                return;
+            }
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Unable to analyze symptoms.");
+            }
+
+
+    function cleanAIResponse(text) {
+
+        return text
+            .replace(/\r\n/g, "\n")
+            .replace(/\*\*(.*?)\*\*/g, "$1")
+            .replace(/\*(.*?)\*/g, "$1")
+            .replace(/^#{1,6}\s*/gm, "")
+            .replace(/^\s*[-•]\s*/gm, "")
+            .replace(/`/g, "")
+            .replace(/^\s*[-_=]{3,}\s*$/gm, "")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+    }
+
+    resultContent.textContent = cleanAIResponse(data.analysis);
+
+            resultPanel.style.display = "block";
+
+            resultPanel.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+            resultContent.textContent = "Analysis Error: " + error.message;
+            resultPanel.style.display = "block";
+
+        } finally {
+            loading.style.display = "none";
+            analyzeBtn.disabled = false;
+            analyzeBtn.textContent = "✦ Analyze My Symptoms";
+        }
+    });
+    </script>
+
+    </body>
+    </html>

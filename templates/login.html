@@ -1,0 +1,808 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | MediSense AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+
+        :root {
+            --navy: #09182c;
+            --navy-light: #122c46;
+            --primary: #5869ed;
+            --purple: #8065ed;
+            --cyan: #22c6d3;
+            --text: #1c2d47;
+            --muted: #7b879a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 20px;
+            position: relative;
+            overflow-x: hidden;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(82,103,237,.20), transparent 30%),
+                radial-gradient(circle at 85% 80%, rgba(32,201,215,.16), transparent 30%),
+                linear-gradient(135deg, #071529, #102b43 55%, #123e50);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+        }
+
+        /* BACKGROUND DECORATION */
+
+        .background-glow {
+            position: fixed;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: .20;
+            pointer-events: none;
+        }
+
+        .glow-one {
+            top: -150px;
+            left: -120px;
+            background: #5367ff;
+        }
+
+        .glow-two {
+            right: -130px;
+            bottom: -150px;
+            background: #18cbd1;
+        }
+
+        .background-grid {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .12;
+            background-image:
+                linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: linear-gradient(to bottom, black, transparent 90%);
+        }
+
+        /* MAIN LAYOUT */
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1050px;
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            align-items: center;
+            gap: 65px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* LEFT BRAND PANEL */
+
+        .brand-panel {
+            color: white;
+            padding: 25px 0;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 45px;
+        }
+
+        .brand-icon {
+            width: 59px;
+            height: 59px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #5869ed, #22c6d3);
+            font-size: 35px;
+            font-weight: 800;
+            box-shadow: 0 9px 30px rgba(82,103,237,.35);
+        }
+
+        .brand-name h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+
+        .brand-name p {
+            font-size: 10px;
+            color: #9db8cf;
+            letter-spacing: 2.5px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .brand-heading {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(34px, 4vw, 49px);
+            line-height: 1.18;
+            letter-spacing: -1.8px;
+            font-weight: 800;
+            max-width: 530px;
+        }
+
+        .brand-heading span {
+            background: linear-gradient(100deg, #6d8bff, #37d9dd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .brand-description {
+            color: #a9bdd0;
+            font-size: 15px;
+            line-height: 1.9;
+            max-width: 470px;
+            margin-top: 22px;
+        }
+
+        /* FEATURES */
+
+        .brand-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+            margin-top: 36px;
+            max-width: 490px;
+        }
+
+        .brand-feature {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.055);
+            border: 1px solid rgba(255,255,255,.09);
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: rgba(100,125,255,.17);
+            font-size: 20px;
+        }
+
+        .brand-feature strong {
+            display: block;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .brand-feature span {
+            display: block;
+            color: #94abc1;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        /* LOGIN CARD */
+
+        .card {
+            width: 100%;
+            padding: 38px;
+            background: rgba(255,255,255,.97);
+            border: 1px solid rgba(255,255,255,.65);
+            border-radius: 25px;
+            box-shadow:
+                0 25px 80px rgba(0,0,0,.25),
+                0 5px 20px rgba(0,0,0,.08);
+            animation: cardEnter .65s ease both;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-top-icon {
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            border-radius: 17px;
+            background: linear-gradient(135deg, #edf0ff, #e5fbfa);
+            font-size: 29px;
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            color: #172943;
+            letter-spacing: -.7px;
+        }
+
+        .muted {
+            color: #7b879a;
+            line-height: 1.7;
+            font-size: 13px;
+            margin-top: 9px;
+            margin-bottom: 26px;
+        }
+
+        /* ERROR MESSAGE */
+
+        .error {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 13px 14px;
+            background: #fff0f0;
+            color: #b42332;
+            border: 1px solid #ffdada;
+            border-radius: 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* FORM */
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #34435b;
+            margin-bottom: 9px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 17px;
+            color: #8996aa;
+            pointer-events: none;
+        }
+
+        input {
+            width: 100%;
+            height: 53px;
+            padding: 0 45px;
+            border: 1px solid #dfe5ef;
+            border-radius: 12px;
+            outline: none;
+            background: #fafbfe;
+            color: #233550;
+            font-size: 13px;
+            font-family: inherit;
+            transition: .25s;
+        }
+
+        input::placeholder {
+            color: #a0aabc;
+        }
+
+        input:focus {
+            border-color: #6475f0;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(82,103,237,.09);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #77869c;
+            cursor: pointer;
+            font-size: 17px;
+            padding: 5px;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+        }
+
+        /* SUBMIT BUTTON */
+
+        .login-btn {
+            width: 100%;
+            min-height: 55px;
+            margin-top: 7px;
+            border: none;
+            border-radius: 13px;
+            background: linear-gradient(110deg, #5267ed, #8065ed);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 9px 22px rgba(82,103,237,.25);
+            transition: .25s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 13px 27px rgba(82,103,237,.35);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* DIVIDER */
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 25px 0 20px;
+            color: #a2adbd;
+            font-size: 11px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: #e8edf3;
+        }
+
+        /* FOOTER */
+
+        .foot {
+            text-align: center;
+            font-size: 12px;
+            color: #7b879a;
+            line-height: 1.8;
+        }
+
+        .foot a {
+            color: #5267ed;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .foot a:hover {
+            text-decoration: underline;
+        }
+
+        .hint {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 10px;
+            color: #929eb0;
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        /* SECURITY NOTE */
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #8a96a8;
+            font-size: 10px;
+            margin-top: 18px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 850px) {
+
+            .login-wrapper {
+                max-width: 470px;
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .brand-panel {
+                text-align: center;
+                padding: 0 0 12px;
+            }
+
+            .brand-logo {
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+
+            .brand-heading {
+                font-size: 29px;
+                max-width: 100%;
+            }
+
+            .brand-description {
+                display: none;
+            }
+
+            .brand-features {
+                display: none;
+            }
+
+            .card {
+                padding: 34px;
+            }
+
+        }
+
+        @media(max-width: 480px) {
+
+            body {
+                padding: 22px 15px;
+            }
+
+            .brand-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 29px;
+                border-radius: 14px;
+            }
+
+            .brand-name h1 {
+                font-size: 23px;
+            }
+
+            .brand-heading {
+                font-size: 25px;
+            }
+
+            .card {
+                padding: 27px 22px;
+                border-radius: 20px;
+            }
+
+            .card h2 {
+                font-size: 24px;
+            }
+
+            .card-top-icon {
+                width: 52px;
+                height: 52px;
+                font-size: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+    <div class="background-grid"></div>
+
+
+    <main class="login-wrapper">
+
+
+        <!-- =================================
+             LEFT BRANDING PANEL
+        ================================== -->
+
+        <section class="brand-panel">
+
+            <div class="brand-logo">
+
+                <div class="brand-icon">✚</div>
+
+                <div class="brand-name">
+
+                    <h1>MediSense AI</h1>
+
+                    <p>INTELLIGENT HEALTHCARE</p>
+
+                </div>
+
+            </div>
+
+
+            <h2 class="brand-heading">
+
+                Your Health.
+                <br>
+
+                Your Insights.
+                <br>
+
+                <span>Powered by AI.</span>
+
+            </h2>
+
+
+            <p class="brand-description">
+
+                Access your intelligent healthcare workspace.
+                Understand your health information and explore
+                AI-powered medical insights in one secure platform.
+
+            </p>
+
+
+            <div class="brand-features">
+
+                <div class="brand-feature">
+
+                    <div class="feature-icon">✦</div>
+
+                    <div>
+                        <strong>AI Medical Assistant</strong>
+                        <span>Intelligent health support</span>
+                    </div>
+
+                </div>
+
+
+                <div class="brand-feature">
+
+                    <div class="feature-icon">📄</div>
+
+                    <div>
+                        <strong>Report Analyzer</strong>
+                        <span>Understand lab reports</span>
+                    </div>
+
+                </div>
+
+
+                <div class="brand-feature">
+
+                    <div class="feature-icon">◈</div>
+
+                    <div>
+                        <strong>Health Dashboard</strong>
+                        <span>Track your health profile</span>
+                    </div>
+
+                </div>
+
+
+                <div class="brand-feature">
+
+                    <div class="feature-icon">🛡️</div>
+
+                    <div>
+                        <strong>Secure Account</strong>
+                        <span>Protected access</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             LOGIN FORM
+        ================================== -->
+
+        <section class="card">
+
+            <div class="card-top-icon">
+                ✚
+            </div>
+
+
+            <h2>Welcome Back!</h2>
+
+            <p class="muted">
+                Sign in to access your AI Medical Assistant
+                and Medical Report Analyzer.
+            </p>
+
+
+            {% if error %}
+
+                <div class="error">
+
+                    <span>⚠</span>
+
+                    <span>{{ error }}</span>
+
+                </div>
+
+            {% endif %}
+
+
+            <form method="POST">
+
+                <input
+                    type="hidden"
+                    name="next"
+                    value="{{ next_url }}"
+                >
+
+
+                <!-- EMAIL OR MOBILE -->
+
+                <div class="form-group">
+
+                    <label for="identifier">
+                        Email Address or Mobile Number
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <span class="input-icon">✉</span>
+
+                        <input
+                            id="identifier"
+                            name="identifier"
+                            type="text"
+                            autocomplete="username"
+                            required
+                            placeholder="Enter email or mobile number"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <span class="input-icon">🔒</span>
+
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                            placeholder="Enter your password"
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                            aria-label="Show password"
+                        >
+                            ◉
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LOGIN BUTTON -->
+
+                <button type="submit" class="login-btn">
+                    Login Securely &nbsp; →
+                </button>
+
+
+            </form>
+
+
+            <div class="divider">
+                NEW TO MEDISENSE AI?
+            </div>
+
+
+            <div class="foot">
+
+                Don't have an account?
+
+                <a href="{{ url_for('register') }}">
+                    Create an account
+                </a>
+
+            </div>
+
+
+            <p class="hint">
+                Use your registered email address or mobile number.
+            </p>
+
+
+            <div class="security-note">
+                <span>🛡️</span>
+                Secure account access
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =================================
+         PASSWORD SHOW / HIDE
+    ================================== -->
+
+    <script>
+
+        const passwordInput = document.getElementById("password");
+
+        const togglePassword = document.getElementById("togglePassword");
+
+
+        togglePassword.addEventListener("click", function () {
+
+            if (passwordInput.type === "password") {
+
+                passwordInput.type = "text";
+
+                togglePassword.textContent = "◎";
+
+                togglePassword.setAttribute(
+                    "aria-label",
+                    "Hide password"
+                );
+
+            } else {
+
+                passwordInput.type = "password";
+
+                togglePassword.textContent = "◉";
+
+                togglePassword.setAttribute(
+                    "aria-label",
+                    "Show password"
+                );
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

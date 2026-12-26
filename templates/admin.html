@@ -1,0 +1,1131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | MediSense AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #0b1729;
+            --navy-light: #142842;
+            --primary: #5267ed;
+            --purple: #8065ed;
+            --cyan: #20c9d7;
+            --text: #192a43;
+            --muted: #78869c;
+            --border: #e5eaf2;
+            --bg: #f3f6fc;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(82,103,237,.06), transparent 25%),
+                radial-gradient(circle at 90% 80%, rgba(32,201,215,.06), transparent 25%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* =====================================
+           TOP NAVIGATION
+        ===================================== */
+
+        .topbar {
+            min-height: 88px;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(110deg, #09172a, #142e4b);
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 8px 30px rgba(7,20,39,.16);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 53px;
+            height: 53px;
+            display: grid;
+            place-items: center;
+            border-radius: 17px;
+            color: white;
+            font-size: 33px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #5267ed, #20c9d7);
+            box-shadow: 0 7px 24px rgba(82,103,237,.35);
+        }
+
+        .brand-text h2 {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .brand-text p {
+            color: #9eb2ca;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .admin-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #b8cadc;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #35d6a3;
+            box-shadow: 0 0 12px rgba(53,214,163,.7);
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 21px;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 12px;
+            background: linear-gradient(110deg, #5267ed, #8065ed);
+            color: white;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .25s;
+            box-shadow: 0 5px 17px rgba(82,103,237,.25);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(82,103,237,.35);
+        }
+
+        /* =====================================
+           MAIN CONTAINER
+        ===================================== */
+
+        .container {
+            width: min(1380px, 92%);
+            margin: 42px auto 70px;
+        }
+
+        /* =====================================
+           WELCOME SECTION
+        ===================================== */
+
+        .welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .welcome-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #5267ed;
+            background: #e9edff;
+            border: 1px solid #dce2ff;
+            border-radius: 30px;
+            padding: 9px 15px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .welcome h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(27px, 3vw, 38px);
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            color: #17243b;
+        }
+
+        .welcome h1 span {
+            background: linear-gradient(100deg, #5267ed, #20bfc9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+            margin-top: 10px;
+        }
+
+        .welcome-date {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 15px 19px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(20,40,70,.04);
+        }
+
+        .welcome-date-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #eef0ff;
+            font-size: 22px;
+        }
+
+        .welcome-date strong {
+            display: block;
+            font-size: 13px;
+            color: #253650;
+        }
+
+        .welcome-date span {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* =====================================
+           STATISTICS
+        ===================================== */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            padding: 25px;
+            border-radius: 21px;
+            background: white;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 28px rgba(20,40,70,.055);
+            transition: .25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 35px rgba(20,40,70,.10);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            right: -38px;
+            bottom: -48px;
+            background: rgba(82,103,237,.055);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            font-size: 28px;
+        }
+
+        .stat-icon.blue {
+            background: #edf0ff;
+        }
+
+        .stat-icon.cyan {
+            background: #e7fbfa;
+        }
+
+        .stat-icon.purple {
+            background: #f1ebff;
+        }
+
+        .stat-tag {
+            padding: 7px 11px;
+            border-radius: 30px;
+            background: #eefbf5;
+            color: #159c72;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .stat-card h3 {
+            color: #758198;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 23px;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-family: 'Manrope', sans-serif;
+            font-size: 39px;
+            font-weight: 800;
+            color: #263b5c;
+            margin-top: 6px;
+        }
+
+        .stat-card p {
+            font-size: 11px;
+            color: #9aa5b7;
+            margin-top: 6px;
+        }
+
+        /* =====================================
+           USERS TABLE PANEL
+        ===================================== */
+
+        .table-box {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 29px;
+            box-shadow: 0 10px 35px rgba(20,40,70,.06);
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .table-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .table-title-icon {
+            width: 53px;
+            height: 53px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #edf0ff, #e7fbfa);
+            border-radius: 15px;
+            font-size: 27px;
+        }
+
+        .table-title h2 {
+            font-size: 21px;
+            font-weight: 800;
+            color: #1a2c47;
+        }
+
+        .table-title p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .table-count {
+            padding: 9px 14px;
+            border-radius: 30px;
+            background: #edf0ff;
+            color: #5267ed;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* =====================================
+           SEARCH
+        ===================================== */
+
+        .table-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: min(360px, 100%);
+            min-height: 47px;
+            border: 1px solid #e2e8f1;
+            border-radius: 12px;
+            padding: 0 14px;
+            background: #fafbfe;
+            transition: .2s;
+        }
+
+        .search-box:focus-within {
+            border-color: #7585f4;
+            box-shadow: 0 0 0 4px rgba(82,103,237,.08);
+            background: white;
+        }
+
+        .search-icon {
+            color: #75839a;
+            font-size: 19px;
+        }
+
+        .search-box input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #253650;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .search-box input::placeholder {
+            color: #9aa5b7;
+        }
+
+        .table-info {
+            font-size: 12px;
+            color: #8a96a9;
+            font-weight: 600;
+        }
+
+        /* =====================================
+           TABLE
+        ===================================== */
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #edf0f5;
+            border-radius: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        thead {
+            background: #f5f7fc;
+        }
+
+        th {
+            padding: 17px 16px;
+            color: #65738a;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            white-space: nowrap;
+            border-bottom: 1px solid #e8edf5;
+        }
+
+        td {
+            padding: 17px 16px;
+            color: #34435b;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background .2s;
+        }
+
+        tbody tr:hover {
+            background: #f8faff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .user-id {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: #f0f2ff;
+            color: #5267ed;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .user-name {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 150px;
+        }
+
+        .user-avatar {
+            width: 37px;
+            height: 37px;
+            min-width: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #5267ed, #20c9d7);
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .user-name strong {
+            display: block;
+            color: #233550;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .user-email {
+            color: #687790;
+            overflow-wrap: anywhere;
+        }
+
+        .mobile-number {
+            color: #53627a;
+            white-space: nowrap;
+        }
+
+        .role {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 30px;
+            background: #e9edff;
+            color: #5267ed;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .role.admin {
+            background: #fff0e7;
+            color: #d27a36;
+        }
+
+        .date-text {
+            color: #687790;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 20px !important;
+            color: #8996aa;
+            font-size: 14px;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #8996aa;
+            font-size: 13px;
+        }
+
+        /* =====================================
+           FOOTER
+        ===================================== */
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 22px 5%;
+            border-top: 1px solid #e2e8f1;
+            color: #8996aa;
+            font-size: 11px;
+        }
+
+        .footer strong {
+            color: #5267ed;
+        }
+
+        /* =====================================
+           RESPONSIVE DESIGN
+        ===================================== */
+
+        @media(max-width: 900px) {
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .stats-grid .stat-card:last-child {
+                grid-column: span 2;
+            }
+
+            .welcome-date {
+                display: none;
+            }
+
+        }
+
+        @media(max-width: 600px) {
+
+            .topbar {
+                padding: 14px 5%;
+                min-height: 72px;
+            }
+
+            .brand-icon {
+                width: 44px;
+                height: 44px;
+                font-size: 27px;
+                border-radius: 13px;
+            }
+
+            .brand-text h2 {
+                font-size: 18px;
+            }
+
+            .brand-text p {
+                font-size: 9px;
+            }
+
+            .admin-status {
+                display: none;
+            }
+
+            .logout-btn {
+                padding: 11px 13px;
+                font-size: 11px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 27px auto 45px;
+            }
+
+            .welcome {
+                margin-bottom: 24px;
+            }
+
+            .welcome h1 {
+                font-size: 26px;
+            }
+
+            .welcome p {
+                font-size: 12px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .stats-grid .stat-card:last-child {
+                grid-column: auto;
+            }
+
+            .stat-card {
+                padding: 21px;
+            }
+
+            .stat-card strong {
+                font-size: 34px;
+            }
+
+            .table-box {
+                padding: 18px 13px;
+                border-radius: 17px;
+            }
+
+            .table-title h2 {
+                font-size: 17px;
+            }
+
+            .table-title p {
+                font-size: 11px;
+            }
+
+            .table-title-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 23px;
+            }
+
+            .table-heading {
+                margin-bottom: 18px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .table-info {
+                font-size: 10px;
+            }
+
+            .footer {
+                justify-content: center;
+                text-align: center;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================
+         TOP NAVIGATION
+    ===================================== -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <div class="brand-icon">✚</div>
+
+            <div class="brand-text">
+                <h2>MediSense AI</h2>
+                <p>ADMINISTRATION PANEL</p>
+            </div>
+
+        </div>
+
+        <div class="topbar-right">
+
+            <div class="admin-status">
+                <span class="status-dot"></span>
+                ADMIN SESSION ACTIVE
+            </div>
+
+            <form
+                class="logout-form"
+                id="logout-form"
+                method="POST"
+                action="{{ url_for('logout') }}"
+            >
+
+                <button type="submit" class="logout-btn">
+                    <span>↪</span>
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================
+         MAIN CONTENT
+    ===================================== -->
+
+    <main class="container">
+
+        <!-- WELCOME -->
+
+        <section class="welcome">
+
+            <div>
+
+                <div class="welcome-label">
+                    ✦ ADMIN CONTROL CENTER
+                </div>
+
+                <h1>
+                    Welcome,
+                    <span>{{ admin_name }}</span>
+                </h1>
+
+                <p>
+                    Manage registered MediSense AI users and monitor account information.
+                </p>
+
+            </div>
+
+            <div class="welcome-date">
+
+                <div class="welcome-date-icon">📅</div>
+
+                <div>
+                    <strong>Admin Dashboard</strong>
+                    <span>System Management</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             STATISTICS CARDS
+        ===================================== -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-icon blue">👥</div>
+
+                    <span class="stat-tag">REGISTERED</span>
+
+                </div>
+
+                <h3>Total Registered Users</h3>
+
+                <strong>{{ total_users }}</strong>
+
+                <p>Total accounts in MediSense AI</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-icon cyan">🛡️</div>
+
+                    <span class="stat-tag">SECURE</span>
+
+                </div>
+
+                <h3>Admin Access</h3>
+
+                <strong>Active</strong>
+
+                <p>Administrator session is active</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-icon purple">✦</div>
+
+                    <span class="stat-tag">MEDISENSE</span>
+
+                </div>
+
+                <h3>Platform Status</h3>
+
+                <strong>Online</strong>
+
+                <p>MediSense AI administration panel</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             REGISTERED USERS
+        ===================================== -->
+
+        <section class="table-box">
+
+            <div class="table-heading">
+
+                <div class="table-title">
+
+                    <div class="table-title-icon">👤</div>
+
+                    <div>
+                        <h2>Registered Users</h2>
+
+                        <p>
+                            View account information of registered users.
+                        </p>
+                    </div>
+
+                </div>
+
+                <span class="table-count">
+                    {{ total_users }} USERS
+                </span>
+
+            </div>
+
+
+            <!-- SEARCH -->
+
+            <div class="table-tools">
+
+                <div class="search-box">
+
+                    <span class="search-icon">⌕</span>
+
+                    <input
+                        type="search"
+                        id="userSearch"
+                        placeholder="Search by name, email, mobile or role..."
+                        autocomplete="off"
+                    >
+
+                </div>
+
+                <span class="table-info" id="tableInfo">
+                    Showing registered accounts
+                </span>
+
+            </div>
+
+
+            <!-- TABLE -->
+
+            <div class="table-scroll">
+
+                <table id="usersTable">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Full Name</th>
+
+                            <th>Email Address</th>
+
+                            <th>Mobile Number</th>
+
+                            <th>Account Role</th>
+
+                            <th>Registration Date</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="usersTableBody">
+
+                        {% for user in users %}
+
+                        <tr class="user-row">
+
+                            <td>
+                                <span class="user-id">
+                                    {{ user.id }}
+                                </span>
+                            </td>
+
+
+                            <td>
+
+                                <div class="user-name">
+
+                                    <div class="user-avatar">
+                                        {{ (user.full_name or 'U')[:1]|upper }}
+                                    </div>
+
+                                    <strong>
+                                        {{ user.full_name or 'Unknown User' }}
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+
+                            <td class="user-email">
+                                {{ user.email or 'Not provided' }}
+                            </td>
+
+
+                            <td class="mobile-number">
+                                {{ user.phone or 'Not provided' }}
+                            </td>
+
+
+                            <td>
+
+                                <span class="role {% if user.role == 'admin' %}admin{% endif %}">
+
+                                    {% if user.role == 'admin' %}
+                                        ◆
+                                    {% else %}
+                                        ●
+                                    {% endif %}
+
+                                    {{ user.role or 'user' }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td class="date-text">
+                                {{ user.created_at or 'Not available' }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6" class="empty">
+                                No registered users found.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="no-results" id="noResults">
+                No matching users found. Try another search.
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         FOOTER
+    ===================================== -->
+
+    <footer class="footer">
+
+        <span>
+            © 2026 <strong>MediSense AI</strong>. All rights reserved.
+        </span>
+
+        <span>
+            Intelligent Healthcare Administration
+        </span>
+
+    </footer>
+
+
+    <!-- =====================================
+         SEARCH FUNCTIONALITY
+    ===================================== -->
+
+    <script>
+
+        const searchInput = document.getElementById("userSearch");
+
+        const userRows = document.querySelectorAll(".user-row");
+
+        const noResults = document.getElementById("noResults");
+
+        const tableInfo = document.getElementById("tableInfo");
+
+
+        searchInput.addEventListener("input", function () {
+
+            const searchValue = this.value.trim().toLowerCase();
+
+            let visibleCount = 0;
+
+            userRows.forEach(function (row) {
+
+                const rowText = row.textContent.toLowerCase();
+
+                const matches = rowText.includes(searchValue);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) {
+                    visibleCount++;
+                }
+
+            });
+
+
+            noResults.style.display =
+                visibleCount === 0 ? "block" : "none";
+
+
+            tableInfo.textContent =
+                "Showing " + visibleCount + " of " + userRows.length + " users";
+
+        });
+
+
+        tableInfo.textContent =
+            "Showing " + userRows.length + " registered accounts";
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,688 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart BMI Calculator | MediSense AI</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #07111f;
+    --card: #101f32;
+    --cyan: #39d5e8;
+    --purple: #9275ff;
+    --text: #edf6ff;
+    --muted: #91a4ba;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: #2869e8;
+    filter: blur(180px);
+    opacity: .15;
+    top: -200px;
+    left: -150px;
+    pointer-events: none;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    background: #8b5cf6;
+    filter: blur(180px);
+    opacity: .12;
+    bottom: -180px;
+    right: -100px;
+    pointer-events: none;
+}
+
+.navbar {
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7%;
+    background: rgba(8,20,35,.88);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    position: relative;
+    z-index: 2;
+}
+
+.brand {
+    color: white;
+    text-decoration: none;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.brand span { color: var(--cyan); }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: #b5c5d8;
+    text-decoration: none;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.nav-links a:hover { color: var(--cyan); }
+
+.back-btn {
+    padding: 10px 17px;
+    border: 1px solid rgba(57,213,232,.35);
+    border-radius: 10px;
+    color: var(--cyan) !important;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+    padding: 55px 22px 70px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 17px;
+    border-radius: 30px;
+    border: 1px solid rgba(57,213,232,.3);
+    background: rgba(57,213,232,.08);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+}
+
+.pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 14px var(--cyan);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .3; transform: scale(.7); }
+}
+
+.hero h1 {
+    font-size: clamp(30px,5vw,48px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 15px;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg,var(--cyan),#a18aff);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 620px;
+    margin: auto;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    gap: 23px;
+    align-items: stretch;
+}
+
+.panel {
+    background: linear-gradient(145deg,rgba(19,37,58,.96),rgba(12,26,43,.96));
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 20px;
+    padding: 29px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.22);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.panel-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    border-radius: 14px;
+    background: rgba(57,213,232,.12);
+    border: 1px solid rgba(57,213,232,.2);
+}
+
+.panel-heading h2 { font-size: 18px; margin-bottom: 5px; }
+.panel-heading p { color: var(--muted); font-size: 11px; }
+
+.field { margin-bottom: 24px; }
+
+.field label {
+    display: block;
+    color: #d9e8f7;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.input-wrap { position: relative; }
+
+input {
+    width: 100%;
+    background: #0a192a;
+    color: white;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 11px;
+    padding: 16px;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: .25s;
+}
+
+input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(57,213,232,.09);
+}
+
+.unit {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.calculate-btn {
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(100deg,#13b9d0,#7560ec);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .3s;
+    box-shadow: 0 8px 28px rgba(40,171,221,.2);
+}
+
+.calculate-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(40,171,221,.35);
+}
+
+.result-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-height: 365px;
+    background: linear-gradient(145deg,rgba(29,38,72,.95),rgba(13,29,48,.95));
+    border: 1px solid rgba(146,117,255,.2);
+}
+
+.result-symbol {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.result-panel h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.result-panel .subtext {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    max-width: 280px;
+}
+
+.bmi-number {
+    font-size: 70px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -3px;
+    background: linear-gradient(90deg,var(--cyan),#a18aff);
+    -webkit-background-clip: text;
+    color: transparent;
+    margin: 16px 0 8px;
+}
+
+.category {
+    font-size: 14px;
+    color: var(--cyan);
+    font-weight: 700;
+    padding: 9px 20px;
+    border-radius: 25px;
+    background: rgba(57,213,232,.1);
+    border: 1px solid rgba(57,213,232,.2);
+}
+
+.scale-wrap {
+    width: 100%;
+    margin-top: 30px;
+    display: none;
+}
+
+.scale {
+    height: 10px;
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    background: #25384c;
+}
+
+.scale span:nth-child(1) { background: #43a8e7; width: 25%; }
+.scale span:nth-child(2) { background: #2ccba0; width: 25%; }
+.scale span:nth-child(3) { background: #e8ae54; width: 25%; }
+.scale span:nth-child(4) { background: #ec6e7d; width: 25%; }
+
+.scale-pointer {
+    position: absolute;
+    top: -5px;
+    width: 3px;
+    height: 20px;
+    background: white;
+    border-radius: 3px;
+    left: 25%;
+    box-shadow: 0 0 9px white;
+    transition: .5s;
+}
+
+.scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.result-message {
+    display: none;
+    margin-top: 18px;
+    color: #bdccdd;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.info-panel {
+    margin-top: 25px;
+    padding: 24px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 17px;
+}
+
+.info-panel h3 { font-size: 14px; margin-bottom: 17px; }
+
+.categories {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+}
+
+.category-card {
+    padding: 16px 10px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.category-card strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.category-card small { color: var(--muted); font-size: 10px; }
+
+.under { color: #54b7f1; }
+.normal { color: #3bd5a6; }
+.over { color: #f2b95f; }
+.obese { color: #ff7d89; }
+
+.disclaimer {
+    margin-top: 22px;
+    padding: 14px;
+    background: rgba(255,185,80,.06);
+    border: 1px solid rgba(255,185,80,.15);
+    border-radius: 11px;
+    color: #c5b89f;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    color: #71849b;
+    font-size: 11px;
+    padding: 25px;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+
+@media(max-width:800px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .navbar { padding: 0 20px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 11px; }
+}
+
+@media(max-width:520px) {
+    .navbar { height: auto; padding: 18px; flex-wrap: wrap; gap: 14px; }
+    .nav-links { width: 100%; justify-content: space-between; }
+    .container { padding-top: 35px; }
+    .panel { padding: 21px; }
+    .categories { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="/" class="brand">MediSense<span> AI</span></a>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/report-history-page">Reports</a>
+        <a href="/" class="back-btn">← Back Home</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="ai-badge">
+            <span class="pulse"></span>
+            SMART HEALTH ANALYTICS
+        </div>
+
+        <h1>Know Your <span class="gradient-text">Body Better</span></h1>
+
+        <p>
+            Calculate your Body Mass Index with MediSense AI.
+            Get an instant BMI result, understand your category
+            and explore general health information.
+        </p>
+    </section>
+
+    <div class="main-grid">
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div class="panel-icon">◈</div>
+                <div>
+                    <h2>BMI Calculator</h2>
+                    <p>Enter your body measurements</p>
+                </div>
+            </div>
+
+            <form id="bmiForm">
+
+                <div class="field">
+                    <label>HEIGHT</label>
+                    <div class="input-wrap">
+                        <input type="number" id="height"
+                               placeholder="Example: 170"
+                               min="1" max="300" step="0.1" required>
+                        <span class="unit">CM</span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>WEIGHT</label>
+                    <div class="input-wrap">
+                        <input type="number" id="weight"
+                               placeholder="Example: 65"
+                               min="1" max="500" step="0.1" required>
+                        <span class="unit">KG</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="calculate-btn">
+                    ✦ Calculate My BMI
+                </button>
+
+                <p style="text-align:center;color:#91a4ba;font-size:10px;margin-top:15px;">
+                    Fast · Simple · Secure
+                </p>
+
+            </form>
+
+        </section>
+
+        <section class="panel result-panel">
+
+            <div class="result-symbol">✧</div>
+
+            <h2 id="resultHeading">Your Health Snapshot</h2>
+
+            <p class="subtext" id="resultSubtext">
+                Your BMI result will appear here after you enter your height and weight.
+            </p>
+
+            <div class="bmi-number" id="bmiValue" style="display:none;">--</div>
+
+            <div class="category" id="bmiCategory" style="display:none;">
+                Awaiting Result
+            </div>
+
+            <div class="scale-wrap" id="scaleWrap">
+
+                <div class="scale">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <div class="scale-pointer" id="scalePointer"></div>
+                </div>
+
+                <div class="scale-labels">
+                    <span>Underweight</span>
+                    <span>Normal</span>
+                    <span>Overweight</span>
+                    <span>Obesity</span>
+                </div>
+
+            </div>
+
+            <p class="result-message" id="resultMessage"></p>
+
+        </section>
+
+    </div>
+
+    <section class="info-panel">
+
+        <h3>Understanding BMI Categories</h3>
+
+        <div class="categories">
+
+            <div class="category-card">
+                <strong class="under">Below 18.5</strong>
+                <small>Underweight</small>
+            </div>
+
+            <div class="category-card">
+                <strong class="normal">18.5 – 24.9</strong>
+                <small>Normal weight</small>
+            </div>
+
+            <div class="category-card">
+                <strong class="over">25 – 29.9</strong>
+                <small>Overweight</small>
+            </div>
+
+            <div class="category-card">
+                <strong class="obese">30 or above</strong>
+                <small>Obesity</small>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="disclaimer">
+        IMPORTANT: BMI is a screening measure, not a diagnosis. It does
+        not directly measure body fat or overall health. Adult BMI
+        categories are not intended for children and teenagers. Consult
+        a healthcare professional for an individual assessment.
+    </div>
+
+</main>
+
+<footer>
+    © 2026 MediSense AI · Intelligent Healthcare Assistance
+</footer>
+
+<script>
+const bmiForm = document.getElementById("bmiForm");
+
+bmiForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const height = parseFloat(document.getElementById("height").value);
+    const weight = parseFloat(document.getElementById("weight").value);
+
+    if (!height || !weight || height <= 0 || weight <= 0) {
+        alert("Please enter valid height and weight.");
+        return;
+    }
+
+    const button = document.querySelector(".calculate-btn");
+    const oldText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Calculating...";
+
+    try {
+        const response = await fetch("/calculate-bmi", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                height: height,
+                weight: weight
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = "/login?next=/bmi-calculator-page";
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "BMI calculation failed.");
+        }
+
+        const bmi = data.bmi;
+
+        document.getElementById("resultHeading").textContent = "Your BMI Result";
+        document.getElementById("resultSubtext").textContent =
+            "Here is your calculated Body Mass Index.";
+
+        const bmiValue = document.getElementById("bmiValue");
+        bmiValue.style.display = "block";
+        bmiValue.textContent = bmi.toFixed(2);
+
+        const category = document.getElementById("bmiCategory");
+        category.style.display = "inline-block";
+        category.textContent = data.category;
+
+        document.getElementById("scaleWrap").style.display = "block";
+
+        let pointer;
+
+        if (bmi < 18.5) {
+            pointer = Math.max(2, (bmi / 18.5) * 25);
+        } else if (bmi < 25) {
+            pointer = 25 + ((bmi - 18.5) / 6.5) * 25;
+        } else if (bmi < 30) {
+            pointer = 50 + ((bmi - 25) / 5) * 25;
+        } else {
+            pointer = Math.min(98, 75 + ((bmi - 30) / 20) * 25);
+        }
+
+        document.getElementById("scalePointer").style.left =
+            pointer + "%";
+
+        let message;
+
+        if (bmi < 18.5) {
+            message = "Your BMI is in the underweight category. Consider discussing your nutrition and overall health with a healthcare professional.";
+        } else if (bmi < 25) {
+            message = "Your BMI is within the standard adult healthy-weight range. BMI alone cannot confirm overall health.";
+        } else if (bmi < 30) {
+            message = "Your BMI is in the overweight category. A healthcare professional can help assess your individual health.";
+        } else {
+            message = "Your BMI is in the obesity category. Consider discussing a personalized health assessment with a healthcare professional.";
+        }
+
+        document.getElementById("resultMessage").textContent =
+            message + " " + data.message;
+
+        document.getElementById("resultMessage").style.display = "block";
+
+    } catch (error) {
+        document.getElementById("resultHeading").textContent = "Calculation Error";
+        document.getElementById("resultSubtext").textContent = error.message;
+
+    } finally {
+        button.disabled = false;
+        button.textContent = oldText;
+    }
+});
+</script>
+
+</body>
+</html>

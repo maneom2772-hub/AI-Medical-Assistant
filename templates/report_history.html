@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report History | MediSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        :root {
+            --bg: #07111f;
+            --panel: rgba(16, 31, 52, .88);
+            --panel-light: rgba(22, 42, 67, .8);
+            --cyan: #35d5dc;
+            --purple: #9b7cff;
+            --text: #f3f7ff;
+            --muted: #91a3bb;
+            --border: rgba(148, 177, 210, .14);
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 10% 5%, rgba(25, 178, 194, .13), transparent 30%),
+                radial-gradient(circle at 90% 20%, rgba(137, 92, 255, .14), transparent 32%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* NAVBAR */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7, 17, 31, .92);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            padding: 17px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -.8px;
+        }
+
+        .brand span {
+            color: var(--cyan);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 23px;
+        }
+
+        nav a {
+            color: #b6c5d9;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--cyan);
+        }
+
+        /* MAIN */
+
+        main {
+            max-width: 1200px;
+            margin: 38px auto;
+            padding: 0 24px 40px;
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 35px;
+            border-radius: 21px;
+            border: 1px solid rgba(53, 213, 220, .2);
+            background: linear-gradient(120deg, rgba(16, 53, 75, .9), rgba(34, 29, 75, .9));
+            margin-bottom: 27px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, .18);
+        }
+
+        .hero::after {
+            content: "▤";
+            position: absolute;
+            right: 45px;
+            top: -35px;
+            font-size: 190px;
+            color: rgba(53, 213, 220, .07);
+            pointer-events: none;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            color: var(--cyan);
+            background: rgba(53, 213, 220, .1);
+            border: 1px solid rgba(53, 213, 220, .22);
+            padding: 7px 13px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 17px;
+        }
+
+        .hero h1 {
+            font-size: clamp(25px, 4vw, 35px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            color: var(--cyan);
+        }
+
+        .hero p {
+            color: #b0bfd2;
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 600px;
+        }
+
+        /* SECTION HEADING */
+
+        .section-heading {
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            margin-bottom: 7px;
+        }
+
+        .section-heading h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+            line-height: 1.6;
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 27px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, .14);
+        }
+
+        /* STATUS MESSAGE */
+
+        #message {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 14px 0;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 30px;
+            background: rgba(53, 213, 220, .08);
+            border: 1px solid rgba(53, 213, 220, .18);
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* REPORT ITEMS */
+
+        .report {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 19px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report:last-child {
+            border-bottom: none;
+        }
+
+        .report-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .report-icon {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: rgba(155, 124, 255, .13);
+            color: #b29aff;
+            font-size: 21px;
+        }
+
+        .report-text {
+            min-width: 0;
+        }
+
+        .report-text strong {
+            display: block;
+            color: #e9f1fc;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        .report-text small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .report-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .view-btn {
+            background: linear-gradient(110deg, #17b8c6, #477eea);
+            color: white;
+        }
+
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(23, 184, 198, .25);
+        }
+
+        .download-btn {
+            background: rgba(155, 124, 255, .1);
+            border-color: rgba(155, 124, 255, .25);
+            color: #bba7ff;
+        }
+
+        .download-btn:hover {
+            background: rgba(155, 124, 255, .2);
+            transform: translateY(-2px);
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .empty-icon {
+            width: 65px;
+            height: 65px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 17px;
+            border-radius: 18px;
+            background: rgba(53, 213, 220, .1);
+            color: var(--cyan);
+            font-size: 27px;
+        }
+
+        /* DETAILS */
+
+        #details {
+            min-height: 130px;
+        }
+
+        .details-placeholder {
+            text-align: center;
+            padding: 35px 10px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .details-placeholder span {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .details-header {
+            padding: 15px;
+            background: rgba(53, 213, 220, .07);
+            border: 1px solid rgba(53, 213, 220, .15);
+            border-radius: 10px;
+            margin-bottom: 17px;
+        }
+
+        .details-header h3 {
+            color: var(--cyan);
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .details-header p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: rgba(5, 15, 29, .8);
+            color: #d4e1f2;
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 11px;
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.9;
+            overflow-x: auto;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #687d96;
+            font-size: 11px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 700px) {
+            header {
+                padding: 16px 5%;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            nav {
+                gap: 13px;
+            }
+
+            nav a {
+                font-size: 11px;
+            }
+
+            main {
+                margin-top: 22px;
+                padding: 0 15px 30px;
+            }
+
+            .hero {
+                padding: 25px 20px;
+            }
+
+            .hero::after {
+                right: 10px;
+                font-size: 120px;
+            }
+
+            .panel {
+                padding: 20px 16px;
+            }
+
+            .report {
+                align-items: flex-start;
+            }
+
+            .report-actions {
+                width: 100%;
+                padding-left: 62px;
+            }
+
+            .report-actions .btn {
+                flex: 1;
+            }
+        }
+
+        @media(max-width: 380px) {
+            nav {
+                gap: 9px;
+            }
+
+            .report-actions {
+                padding-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">✚ MediSense<span> AI</span></div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/symptom-checker-page">Symptoms</a>
+        <a href="/bmi-calculator-page">BMI</a>
+    </nav>
+</header>
+
+<main>
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+        <div class="hero-tag">✦ PERSONAL MEDICAL RECORDS</div>
+
+        <h1>Medical Report <span>History</span></h1>
+
+        <p>
+            Access your previously analyzed medical reports, review AI-generated
+            insights and download your saved medical analysis whenever you need it.
+        </p>
+    </section>
+
+    <!-- REPORT LIST -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+            <div class="section-label">YOUR MEDICAL RECORDS</div>
+            <h2>▤ Saved Reports</h2>
+            <p>All your previously analyzed reports in one place.</p>
+        </div>
+
+        <div id="message">
+            <span class="status">◌ Loading your reports...</span>
+        </div>
+
+        <div id="reports"></div>
+
+    </section>
+
+    <!-- REPORT DETAILS -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+            <div class="section-label">AI ANALYSIS RESULTS</div>
+            <h2>✧ Report Details</h2>
+            <p>Select any saved report above to view its complete analysis.</p>
+        </div>
+
+        <div id="details">
+            <div class="details-placeholder">
+                <span>📋</span>
+                Select a report to view its analysis.<br>
+                Your medical report details will appear here.
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 MediSense AI · Intelligent Healthcare Assistant
+</footer>
+
+<script>
+
+async function loadReports() {
+
+    const message = document.getElementById("message");
+    const container = document.getElementById("reports");
+
+    message.innerHTML = '<span class="status">◌ Loading your reports...</span>';
+    container.replaceChildren();
+
+    try {
+
+        const response = await fetch("/api/report-history");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to load reports.");
+        }
+
+        const reports = Array.isArray(data)
+            ? data
+            : (data.reports || []);
+
+        container.replaceChildren();
+
+        if (!reports.length) {
+
+            message.textContent = "No medical reports found.";
+
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+
+            const icon = document.createElement("div");
+            icon.className = "empty-icon";
+            icon.textContent = "▤";
+
+            const text = document.createElement("p");
+            text.textContent = "No reports have been analyzed yet. Upload your first medical report to get started.";
+
+            empty.append(icon, text);
+            container.appendChild(empty);
+
+            return;
+        }
+
+        message.innerHTML =
+            '<span class="status">✓ ' + reports.length + ' report(s) found</span>';
+
+        reports.forEach(report => {
+
+            const item = document.createElement("div");
+            item.className = "report";
+
+            const info = document.createElement("div");
+            info.className = "report-info";
+
+            const icon = document.createElement("div");
+            icon.className = "report-icon";
+            icon.textContent = "📄";
+
+            const textBox = document.createElement("div");
+            textBox.className = "report-text";
+
+            const name = document.createElement("strong");
+            name.textContent = report.filename || "Medical Report";
+
+            const date = document.createElement("small");
+            date.textContent = report.created_at || "Date unavailable";
+
+            textBox.append(name, date);
+            info.append(icon, textBox);
+
+            const actions = document.createElement("div");
+            actions.className = "report-actions";
+
+            const view = document.createElement("button");
+            view.className = "btn view-btn";
+            view.textContent = "View Analysis";
+
+            view.addEventListener("click", () => {
+                viewReport(report.id, report.filename, report.created_at);
+            });
+
+            const download = document.createElement("a");
+            download.className = "btn download-btn";
+            download.textContent = "↓ Download PDF";
+            download.href = "/download-report/" + encodeURIComponent(report.id);
+
+            actions.append(view, download);
+
+            item.append(info, actions);
+            container.appendChild(item);
+
+        });
+
+    } catch (error) {
+
+        message.textContent = "Error: " + error.message;
+
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Unable to load your reports. Please refresh the page and try again.";
+
+        container.appendChild(empty);
+
+    }
+
+}
+
+
+async function viewReport(id, filename, createdAt) {
+
+    const details = document.getElementById("details");
+
+    details.textContent = "Loading report analysis...";
+
+    try {
+
+        const response = await fetch(
+            "/api/report-history/" + encodeURIComponent(id)
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to open report.");
+        }
+
+        const analysis = data.analysis || data.report?.analysis || "";
+
+        const wrapper = document.createElement("div");
+
+        const header = document.createElement("div");
+        header.className = "details-header";
+
+        const title = document.createElement("h3");
+        title.textContent = filename || "Medical Report Analysis";
+
+        const date = document.createElement("p");
+        date.textContent = createdAt || "";
+
+        header.append(title, date);
+
+        const pre = document.createElement("pre");
+        pre.textContent = analysis || JSON.stringify(data, null, 2);
+
+        wrapper.append(header, pre);
+
+        details.replaceChildren(wrapper);
+
+        details.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+
+        details.textContent = "Error: " + error.message;
+
+    }
+
+}
+
+
+loadReports();
+
+</script>
+
+</body>
+</html>

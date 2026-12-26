@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Dashboard | MediSense AI</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        :root {
+            --bg: #07111f;
+            --panel: rgba(16, 31, 52, 0.88);
+            --panel-light: rgba(22, 42, 67, 0.8);
+            --cyan: #35d5dc;
+            --purple: #9b7cff;
+            --text: #f3f7ff;
+            --muted: #91a3bb;
+            --border: rgba(148, 177, 210, 0.14);
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 10% 5%, rgba(25, 178, 194, 0.13), transparent 30%),
+                radial-gradient(circle at 90% 20%, rgba(137, 92, 255, 0.14), transparent 32%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* NAVBAR */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7, 17, 31, 0.92);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            padding: 17px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            color: white;
+        }
+
+        .brand .plus {
+            color: var(--cyan);
+        }
+
+        .brand span:last-child {
+            color: var(--cyan);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #b6c5d9;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--cyan);
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            max-width: 1250px;
+            margin: 38px auto;
+            padding: 0 25px 40px;
+        }
+
+        /* WELCOME */
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            padding: 35px;
+            border-radius: 22px;
+            border: 1px solid rgba(53, 213, 220, .2);
+            background:
+                linear-gradient(120deg, rgba(16, 53, 75, .9), rgba(34, 29, 75, .9));
+            margin-bottom: 28px;
+            box-shadow: 0 15px 45px rgba(0,0,0,.18);
+        }
+
+        .welcome::after {
+            content: "✚";
+            position: absolute;
+            right: 55px;
+            top: -35px;
+            font-size: 190px;
+            color: rgba(53, 213, 220, .07);
+            pointer-events: none;
+        }
+
+        .welcome-tag {
+            display: inline-block;
+            color: var(--cyan);
+            background: rgba(53, 213, 220, .1);
+            border: 1px solid rgba(53, 213, 220, .22);
+            padding: 7px 13px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 17px;
+        }
+
+        .welcome h1 {
+            font-size: clamp(25px, 4vw, 36px);
+            font-weight: 800;
+            margin-bottom: 11px;
+            letter-spacing: -1px;
+        }
+
+        .welcome h1 span {
+            color: var(--cyan);
+        }
+
+        .welcome p {
+            color: #b0bfd2;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 600px;
+        }
+
+        /* SECTION TITLES */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .section-label {
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            padding: 23px;
+            min-height: 155px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: var(--panel);
+            box-shadow: 0 10px 30px rgba(0,0,0,.15);
+            transition: .3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(53, 213, 220, .4);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 19px;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: rgba(53, 213, 220, .12);
+            color: var(--cyan);
+            font-size: 20px;
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            color: #a98bff;
+            background: rgba(169, 139, 255, .13);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            color: #48d6a4;
+            background: rgba(72, 214, 164, .12);
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            color: #ffb86b;
+            background: rgba(255, 184, 107, .12);
+        }
+
+        .stat-card h3 {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-number {
+            font-size: 31px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: white;
+        }
+
+        .stat-number small {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 27px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.14);
+        }
+
+        /* PROFILE FORM */
+
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 23px;
+        }
+
+        .field label {
+            display: block;
+            color: #c4d2e4;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 47px;
+            padding: 0 14px;
+            background: rgba(5, 15, 29, .75);
+            border: 1px solid rgba(148, 177, 210, .2);
+            border-radius: 9px;
+            outline: none;
+            color: white;
+            font-size: 13px;
+            transition: .3s;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(53, 213, 220, .1);
+        }
+
+        .field select option {
+            background: #102039;
+            color: white;
+        }
+
+        .save-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin-top: 23px;
+            padding: 13px 23px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(110deg, #17b8c6, #477eea);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 7px 22px rgba(23, 184, 198, .2);
+            transition: .3s;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(23, 184, 198, .32);
+        }
+
+        .save-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            font-size: 13px;
+            margin-top: 13px;
+            line-height: 1.5;
+        }
+
+        /* REPORT HISTORY */
+
+        .report-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 17px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .report-info {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .report-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: rgba(155, 124, 255, .13);
+            color: #b29aff;
+            border-radius: 11px;
+            font-size: 19px;
+        }
+
+        .report-item strong {
+            color: #e8effa;
+            font-size: 13px;
+            word-break: break-word;
+        }
+
+        .report-item small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .download-link {
+            padding: 9px 14px;
+            border: 1px solid rgba(53, 213, 220, .28);
+            border-radius: 8px;
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 700;
+            transition: .3s;
+        }
+
+        .download-link:hover {
+            background: rgba(53, 213, 220, .1);
+        }
+
+        .empty-state {
+            padding: 25px 10px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .empty-state span {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        /* QUICK ACCESS */
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 22px;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 17px;
+            min-height: 83px;
+            border-radius: 12px;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            transition: .3s;
+        }
+
+        .quick-link:hover {
+            transform: translateY(-4px);
+            border-color: rgba(53, 213, 220, .4);
+            background: rgba(25, 61, 82, .8);
+        }
+
+        .quick-icon {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: rgba(53, 213, 220, .12);
+            color: var(--cyan);
+            font-size: 20px;
+        }
+
+        .quick-link:nth-child(2) .quick-icon {
+            color: #ad91ff;
+            background: rgba(155, 124, 255, .13);
+        }
+
+        .quick-link:nth-child(3) .quick-icon {
+            color: #ffb86b;
+            background: rgba(255, 184, 107, .12);
+        }
+
+        .quick-link:nth-child(4) .quick-icon {
+            color: #55dda5;
+            background: rgba(85, 221, 165, .12);
+        }
+
+        .quick-link:nth-child(5) .quick-icon {
+            color: #ff83a8;
+            background: rgba(255, 131, 168, .12);
+        }
+
+        .quick-link strong {
+            display: block;
+            color: #e9f1fc;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .quick-link small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        /* DISCLAIMER */
+
+        .disclaimer {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 17px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 184, 107, .16);
+            background: rgba(255, 184, 107, .05);
+            border-radius: 12px;
+            color: #aebbd0;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .disclaimer-icon {
+            color: #ffbd72;
+            font-size: 17px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #687d96;
+            font-size: 11px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-links {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            header {
+                padding: 16px 5%;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            nav {
+                gap: 14px;
+            }
+
+            nav a {
+                font-size: 11px;
+            }
+
+            .container {
+                margin-top: 22px;
+                padding: 0 15px 30px;
+            }
+
+            .welcome {
+                padding: 25px 20px;
+            }
+
+            .welcome::after {
+                right: 10px;
+                font-size: 120px;
+            }
+
+            .stats {
+                gap: 11px;
+            }
+
+            .stat-card {
+                padding: 17px;
+                min-height: 140px;
+            }
+
+            .stat-number {
+                font-size: 25px;
+            }
+
+            .panel {
+                padding: 20px 16px;
+            }
+
+            .profile-form {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .quick-links {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2 {
+                font-size: 17px;
+            }
+        }
+
+        @media(max-width: 370px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand"><span class="plus">✚</span> MediSense<span> AI</span></div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/?page=assistant">AI Assistant</a>
+        <a href="/?page=report">Report Analyzer</a>
+        <a href="/report-history-page">Report History</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <!-- WELCOME -->
+
+    <section class="welcome">
+        <div class="welcome-tag">✦ PERSONAL HEALTH CENTER</div>
+
+        <h1>Welcome back, <span>{{ current_user_name }}</span>!</h1>
+
+        <p>
+            Your personal health overview is ready. Manage your health profile,
+            review medical reports and access your AI-powered healthcare tools
+            from one intelligent dashboard.
+        </p>
+    </section>
+
+    <!-- HEALTH STATISTICS -->
+
+    <div class="section-heading">
+        <div>
+            <div class="section-label">YOUR OVERVIEW</div>
+            <h2>Health Statistics</h2>
+            <p>A quick snapshot of your saved health information.</p>
+        </div>
+    </div>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon">▤</div>
+            </div>
+            <h3>Total Medical Reports</h3>
+            <div class="stat-number">{{ total_reports }}</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon">◷</div>
+            </div>
+            <h3>Your Age</h3>
+            <div class="stat-number">
+                {% if profile and profile['age'] %}
+                    {{ profile['age'] }} <small>years</small>
+                {% else %}
+                    --
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon">↕</div>
+            </div>
+            <h3>Your Height</h3>
+            <div class="stat-number">
+                {% if profile and profile['height'] %}
+                    {{ profile['height'] }} <small>cm</small>
+                {% else %}
+                    --
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon">⚖</div>
+            </div>
+            <h3>Your Weight</h3>
+            <div class="stat-number">
+                {% if profile and profile['weight'] %}
+                    {{ profile['weight'] }} <small>kg</small>
+                {% else %}
+                    --
+                {% endif %}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- PERSONAL HEALTH PROFILE -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+            <div>
+                <div class="section-label">PERSONAL INFORMATION</div>
+                <h2>✦ Personal Health Profile</h2>
+                <p>Keep your basic health information updated.</p>
+            </div>
+        </div>
+
+        <form id="healthForm">
+
+            <div class="profile-form">
+
+                <div class="field">
+                    <label for="age">Age</label>
+                    <input
+                        id="age"
+                        type="number"
+                        name="age"
+                        min="1"
+                        max="120"
+                        value="{{ profile['age'] if profile else '' }}"
+                        placeholder="Enter your age"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select Gender</option>
+
+                        <option value="Male"
+                            {% if profile and profile['gender'] == 'Male' %}selected{% endif %}>
+                            Male
+                        </option>
+
+                        <option value="Female"
+                            {% if profile and profile['gender'] == 'Female' %}selected{% endif %}>
+                            Female
+                        </option>
+
+                        <option value="Other"
+                            {% if profile and profile['gender'] == 'Other' %}selected{% endif %}>
+                            Other
+                        </option>
+
+                        <option value="Prefer not to say"
+                            {% if profile and profile['gender'] == 'Prefer not to say' %}selected{% endif %}>
+                            Prefer not to say
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="height">Height (cm)</label>
+                    <input
+                        id="height"
+                        type="number"
+                        name="height"
+                        min="1"
+                        max="300"
+                        step="0.1"
+                        value="{{ profile['height'] if profile else '' }}"
+                        placeholder="Enter height in cm"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="weight">Weight (kg)</label>
+                    <input
+                        id="weight"
+                        type="number"
+                        name="weight"
+                        min="1"
+                        max="500"
+                        step="0.1"
+                        value="{{ profile['weight'] if profile else '' }}"
+                        placeholder="Enter weight in kg"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="save-btn" id="saveBtn">
+                <span>✓</span> Save Health Profile
+            </button>
+
+            <div class="message" id="profileMessage" role="status" aria-live="polite"></div>
+
+        </form>
+
+    </section>
+
+    <!-- RECENT REPORTS -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+            <div>
+                <div class="section-label">MEDICAL RECORDS</div>
+                <h2>▤ Recent Medical Reports</h2>
+                <p>Your recently analyzed and saved reports.</p>
+            </div>
+        </div>
+
+        {% if recent_reports %}
+
+            {% for report in recent_reports %}
+
+                <div class="report-item">
+
+                    <div class="report-info">
+                        <div class="report-icon">📄</div>
+
+                        <div>
+                            <strong>{{ report['filename'] }}</strong>
+                            <small>{{ report['created_at'] }}</small>
+                        </div>
+                    </div>
+
+                    <a
+                        class="download-link"
+                        href="/download-report/{{ report['id'] }}"
+                    >
+                        ↓ Download PDF
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <span>📂</span>
+                No medical reports available yet.<br>
+                Upload a medical report to get started.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- QUICK ACCESS -->
+
+    <section class="panel">
+
+        <div class="section-heading">
+            <div>
+                <div class="section-label">AI HEALTHCARE TOOLS</div>
+                <h2>✦ Quick Access</h2>
+                <p>Explore your intelligent healthcare workspace.</p>
+            </div>
+        </div>
+
+        <div class="quick-links">
+
+            <a href="/?page=assistant" class="quick-link">
+                <div class="quick-icon">✧</div>
+                <div>
+                    <strong>AI Medical Assistant</strong>
+                    <small>Ask health-related questions</small>
+                </div>
+            </a>
+
+            <a href="/?page=report" class="quick-link">
+                <div class="quick-icon">▤</div>
+                <div>
+                    <strong>Medical Report Analyzer</strong>
+                    <small>Understand your medical reports</small>
+                </div>
+            </a>
+
+            <a href="/report-history-page" class="quick-link">
+                <div class="quick-icon">◷</div>
+                <div>
+                    <strong>Report History</strong>
+                    <small>View your saved reports</small>
+                </div>
+            </a>
+
+            <a href="/symptom-checker-page" class="quick-link">
+                <div class="quick-icon">♡</div>
+                <div>
+                    <strong>AI Symptom Checker</strong>
+                    <small>Explore possible symptom causes</small>
+                </div>
+            </a>
+
+            <a href="/bmi-calculator-page" class="quick-link">
+                <div class="quick-icon">⚖</div>
+                <div>
+                    <strong>BMI Calculator</strong>
+                    <small>Calculate your body mass index</small>
+                </div>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- DISCLAIMER -->
+
+    <div class="disclaimer">
+        <div class="disclaimer-icon">ⓘ</div>
+        <div>
+            <strong>Medical Disclaimer:</strong>
+            MediSense AI provides health information for educational purposes.
+            AI-generated information is not a substitute for professional
+            medical advice, diagnosis or treatment. Always consult a qualified
+            healthcare professional for medical decisions.
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 MediSense AI · Intelligent Healthcare Assistant
+</footer>
+
+<script>
+    document.getElementById("healthForm").addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const form = new FormData(this);
+
+        const data = {
+            age: form.get("age"),
+            gender: form.get("gender"),
+            height: form.get("height"),
+            weight: form.get("weight")
+        };
+
+        const message = document.getElementById("profileMessage");
+        const saveBtn = document.getElementById("saveBtn");
+
+        message.style.color = "#91a3bb";
+        message.textContent = "Saving your health profile...";
+
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = "Saving...";
+
+        try {
+
+            const response = await fetch("/save-health-profile", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || "Unable to save profile.");
+            }
+
+            message.style.color = "#48d6a4";
+            message.textContent = result.message || "Health profile saved successfully!";
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+
+        } catch(error) {
+
+            message.style.color = "#ff8585";
+            message.textContent = error.message || "Something went wrong.";
+
+        } finally {
+
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = "<span>✓</span> Save Health Profile";
+
+        }
+
+    });
+</script>
+
+</body>
+</html>
